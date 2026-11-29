@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Volcanes — Allan Madriz</title>
+  <meta name="description" content="Vuelo Nº 02: volcanes de Costa Rica desde el aire. Cráteres, lagunas y la selva en sus faldas.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Mono:wght@400;500;600&family=Anton&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.add("ri-pending")</script>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/volcanes.css">
+</head>
+<body class="vc">
+  <header class="nav">
+    <a href="index.html" class="nav__brand"><span data-name></span><i data-roll></i></a>
+    <span class="nav__frame" data-frame>FR <b>01</b>/36</span>
+    <button class="nav__toggle" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
+    <nav class="nav__links">
+      <a href="index.html">Inicio</a>
+      <a href="iglesias.html">Iglesias</a>
+      <a href="volcanes.html" aria-current="page">Volcanes</a>
+      <a href="index.html#contacto">Contacto</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="vc-hero" data-frame-section>
+      <div class="vc-scene" data-scene aria-hidden="true"></div>
+      <div class="vc-embers" data-embers aria-hidden="true"></div>
+      <div class="vc-fog" aria-hidden="true"><i></i><i></i></div>
+      <div class="vc-hero__content">
+        <p class="eyebrow">Vuelo Nº 02 · <span data-roll></span> · <b>Preparando despegue</b></p>
+        <h1><span class="glitch">Volcanes</span></h1>
+        <p class="vc-hero__sub">Fuego, ceniza y selva</p>
+        <p class="vc-hero__lead">Cráteres que respiran, lagunas ácidas y la jungla que crece en sus faldas. Vuelos sobre la tierra que todavía se está formando.</p>
+        <a href="#crateres" class="btn btn--vc">Ver los volcanes ↓</a>
+      </div>
+      <div class="vc-leaves" data-leaves aria-hidden="true"></div>
+    </section>
+
+    <div class="strata" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+    <section class="section vc-intro" data-frame-section>
+      <div class="vc-intro__text reveal">
+        <p>Costa Rica está sobre una cadena de volcanes. Algunos duermen bajo bosque nuboso, otros siguen soltando ceniza. Esta ruta los sobrevuela uno por uno: el cráter, la laguna, la selva y los pueblos que viven a su sombra.</p>
+      </div>
+      <dl class="vc-stats reveal" data-stats></dl>
+    </section>
+
+    <section class="section vc-registry" id="crateres" data-frame-section>
+      <div class="vc-head reveal">
+        <p class="eyebrow">Registro</p>
+        <h2 class="glitch">Cráteres</h2>
+      </div>
+      <div class="vc-filters" data-filters role="toolbar" aria-label="Filtrar por provincia"></div>
+      <div class="vc-grid" data-items></div>
+    </section>
+
+    <section class="section vc-close" data-frame-section>
+      <div class="reveal">
+        <h2>¿Qué volcán debería sobrevolar?</h2>
+        <p>Escribime por Instagram y lo sumo a la ruta.</p>
+        <button type="button" class="btn btn--vc" data-suggest>Sugerir un volcán</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" data-footer></footer>
+
+  <dialog class="modal vc-modal" data-modal>
+    <button class="modal__close" aria-label="Cerrar" data-close>✕</button>
+    <div class="modal__player" data-player></div>
+    <div class="modal__body">
+      <p class="eyebrow" data-m-meta></p>
+      <h3 data-m-title></h3>
+      <p data-m-text></p>
+    </div>
+  </dialog>
+
+  <script src="js/data.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/film.js"></script>
+  <script>
+    window.ROLLO = {
+      key: "volcanes", coords: "N 09°58′ · W 83°51′", numero: "Nº 02", titulo: "Volcanes", numeros: "altura",
+      campoRegion: "provincia",
+      labels: { total: "Volcanes en ruta", region: "Provincias" },
+    };
+  </script>
+  <script src="js/rollo.js"></script>
+  <script src="js/volcanes.js"></script>
+</body>
+</html>

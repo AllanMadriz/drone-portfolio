@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iglesias de Costa Rica — Allan Madriz</title>
+  <meta name="description" content="Vuelo Nº 01: un recorrido aéreo con dron por las iglesias de Costa Rica.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Mono:wght@400;500;600&family=UnifrakturMaguntia&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.add("ri-pending")</script>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/iglesias.css">
+</head>
+<body class="gothic">
+  <header class="nav">
+    <a href="index.html" class="nav__brand"><span data-name></span><i data-roll></i></a>
+    <span class="nav__frame" data-frame>FR <b>01</b>/36</span>
+    <button class="nav__toggle" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
+    <nav class="nav__links">
+      <a href="index.html">Inicio</a>
+      <a href="iglesias.html" aria-current="page">Iglesias</a>
+      <a href="volcanes.html">Volcanes</a>
+      <a href="index.html#contacto">Contacto</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="g-hero" data-frame-section>
+      <div class="g-hero__light flicker" aria-hidden="true"></div>
+      <div class="g-hero__rose" data-rose aria-hidden="true"></div>
+      <svg class="g-hero__arch" viewBox="0 0 100 130" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M2 130 V62 A84 84 0 0 1 50 2 A84 84 0 0 1 98 62 V130" vector-effect="non-scaling-stroke"/>
+        <path d="M8 130 V64 A78 78 0 0 1 50 9 A78 78 0 0 1 92 64 V130" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <div class="g-hero__content">
+        <p class="eyebrow">Vuelo Nº 01 · <span data-roll></span> · <b>En vuelo</b></p>
+        <h1><span class="glitch">Iglesias</span></h1>
+        <p class="g-hero__sub">de Costa Rica</p>
+        <p class="g-hero__lead">Un recorrido aéreo por los templos del país: su arquitectura, su pueblo y la historia que guardan.</p>
+        <a href="#registro" class="g-hero__down">Descender <span>↓</span></a>
+      </div>
+    </section>
+
+    <section class="g-intro section" data-frame-section>
+      <div class="g-intro__text reveal">
+        <p data-intro-text>Cada pueblo de Costa Rica se organiza alrededor de su iglesia. Desde el suelo las conocemos de frente; desde el aire aparecen completas: la forma de su planta, el techo, la plaza, las calles que las rodean. Este vuelo las registra una por una, en blanco y negro, con una nota breve sobre cada una.</p>
+      </div>
+      <dl class="g-stats reveal" data-stats></dl>
+    </section>
+
+    <section class="section g-registry" id="registro" data-frame-section>
+      <div class="g-head reveal">
+        <p class="eyebrow">Registro</p>
+        <h2 class="glitch">Los templos</h2>
+      </div>
+      <div class="g-filters" data-filters role="toolbar" aria-label="Filtrar por provincia"></div>
+      <div class="g-grid" data-items></div>
+    </section>
+
+    <section class="section g-close" data-frame-section>
+      <div class="reveal">
+        <div class="g-close__rose" data-rose-small aria-hidden="true"></div>
+        <h2>¿Conocés una iglesia que debería estar aquí?</h2>
+        <p>Escribime por Instagram y la agrego a la ruta.</p>
+        <button type="button" class="btn" data-suggest>Sugerir una iglesia</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" data-footer></footer>
+
+  <dialog class="modal g-modal" data-modal>
+    <button class="modal__close" aria-label="Cerrar" data-close>✕</button>
+    <div class="modal__player" data-player></div>
+    <div class="modal__body">
+      <p class="eyebrow" data-m-meta></p>
+      <h3 data-m-title></h3>
+      <p data-m-text></p>
+    </div>
+  </dialog>
+
+  <script src="js/data.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/film.js"></script>
+  <script>
+    window.ROLLO = {
+      key: "iglesias", coords: "N 09°51′ · W 83°55′", numero: "Nº 01", titulo: "Iglesias", numeros: "romano",
+      campoRegion: "provincia", regionTotal: 7, todos: "Todas",
+      labels: { total: "Templos en ruta", region: "Provincias" },
+      frameExtra: '<svg class="arch__line" viewBox="0 0 100 130" preserveAspectRatio="none" aria-hidden="true"><path d="M1 130 V62 A85 85 0 0 1 50 1 A85 85 0 0 1 99 62 V130" vector-effect="non-scaling-stroke"/></svg>'
+    };
+  </script>
+  <script src="js/rollo.js"></script>
+  <script src="js/iglesias.js"></script>
+</body>
+</html>

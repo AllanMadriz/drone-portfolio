@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Allan Madriz — Vuelos sobre Costa Rica</title>
+  <meta name="description" content="Allan Madriz: videos con dron por Costa Rica. Proyectos personales, iglesias y más.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Mono:wght@400;500;600&family=Reenie+Beanie&display=swap" rel="stylesheet">
+  <script>
+    // Decide before first paint whether the takeoff gate shows (once per browser session)
+    try { if (sessionStorage.getItem("am-gate") === "1") document.documentElement.classList.add("gate-seen"); } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+  <div class="takeoff" data-gate role="dialog" aria-modal="true" aria-label="Despegue: mantené presionado el botón para entrar">
+    <div class="takeoff__ground" aria-hidden="true">
+      <img class="bw" data-ground-img alt="">
+      <div class="pad"><span>H</span></div>
+      <i class="takeoff__shadow"></i>
+    </div>
+    <div class="takeoff__clouds" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+    <div class="drone" data-drone aria-hidden="true"></div>
+
+    <div class="takeoff__hud" aria-hidden="true">
+      <span class="vf__c vf__c--tl"></span><span class="vf__c vf__c--tr"></span>
+      <span class="vf__c vf__c--bl"></span><span class="vf__c vf__c--br"></span>
+      <div class="hud-top">
+        <span><b data-name></b></span>
+        <span>▮▮▮▮ 100%</span>
+        <span>GPS <i class="hud-dot"></i> 14 SAT</span>
+        <span>4K · 60 FPS · <span data-roll></span></span>
+      </div>
+      <div class="hud-side hud-side--l"><small>ALT</small><b data-alt>0</b><small>M</small></div>
+      <div class="hud-side hud-side--r"><small>VEL</small><b data-vel>0</b><small>KM/H</small></div>
+    </div>
+
+    <div class="takeoff__ui">
+      <p class="takeoff__status" data-status>Listo para despegar</p>
+      <button class="hold" data-hold aria-describedby="takeoff-hint">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="hold__track" cx="50" cy="50" r="44"/>
+          <circle class="hold__fill" cx="50" cy="50" r="44" data-ring/>
+        </svg>
+        <span class="hold__label">Revelar<br>tomas</span>
+      </button>
+      <p class="takeoff__hint" id="takeoff-hint">Mantené presionado para despegar</p>
+    </div>
+    <div class="takeoff__flash" aria-hidden="true"></div>
+  </div>
+
+  <header class="nav">
+    <a href="#inicio" class="nav__brand"><span data-name></span><i data-roll></i></a>
+    <span class="nav__frame" data-frame>FR <b>01</b>/36</span>
+    <button class="nav__toggle" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
+    <nav class="nav__links">
+      <a href="#vuelos">Vuelos</a>
+      <a href="#proyeccion">Proyección</a>
+      <a href="#revelados">Revelados</a>
+      <a href="iglesias.html">Iglesias</a>
+      <a href="#sobre-mi">Sobre mí</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio" data-frame-section>
+      <div class="hero__media flicker" data-hero-media></div>
+      <div class="viewfinder" aria-hidden="true">
+        <span class="vf__c vf__c--tl"></span><span class="vf__c vf__c--tr"></span>
+        <span class="vf__c vf__c--bl"></span><span class="vf__c vf__c--br"></span>
+        <span class="vf__info">ISO 400 · f/2.8 · 1/250</span>
+        <span class="vf__count" data-exp>EXP 01</span>
+        <div class="vf__meter"><span>−2</span><span>−1</span><span>0</span><span>+1</span><span>+2</span><i></i></div>
+      </div>
+
+      <div class="hero__content">
+        <p class="eyebrow reveal is-visible"><b>●</b> Rollo <span data-roll></span> · Costa Rica</p>
+        <h1 class="hero__name">
+          <span class="glitch">ALLAN</span>
+          <span class="glitch hero__outline">MADRIZ</span>
+        </h1>
+        <p class="hero__lema" data-lema></p>
+        <p class="hero__intro" data-intro></p>
+        <div class="hero__actions">
+          <a href="#vuelos" class="btn btn--solid">Ver los vuelos ↓</a>
+          <a href="#contacto" class="btn">Contacto</a>
+        </div>
+      </div>
+
+      <div class="deco" aria-hidden="true">
+        <figure class="print print--hero" data-depth="0.12">
+          <img class="bw" src="assets/img/allan.webp" alt="">
+          <figcaption>rollo 01 — frame 07</figcaption>
+          <span class="tape"></span>
+        </figure>
+        <div class="deco__canister" data-depth="0.25" data-canister="AM 400|36 EXP"></div>
+        <div class="deco__strip" data-depth="0.18" data-strip></div>
+      </div>
+    </section>
+
+    <div class="reel" aria-hidden="true"><div class="reel__track" data-reel></div></div>
+
+    <section class="section" id="vuelos" data-frame-section>
+      <div class="head reveal">
+        <p class="eyebrow">01 · Proyectos</p>
+        <h2 class="glitch">Vuelos</h2>
+        <p>Cada proyecto es un vuelo nuevo, con su propio destino y su propia estética. Algunos ya despegaron; otros siguen en tierra.</p>
+      </div>
+      <div class="rolls" data-rolls></div>
+      <figure class="print print--loose print--rolls" aria-hidden="true">
+        <img class="bw" data-loose="0" alt="">
+        <figcaption data-loose-cap="0"></figcaption>
+        <span class="tape"></span>
+      </figure>
+    </section>
+
+    <section class="section projection" id="proyeccion" data-frame-section>
+      <div class="head reveal">
+        <p class="eyebrow">02 · En movimiento</p>
+        <h2 class="glitch">Proyección</h2>
+        <p>Fragmentos de vuelo. Elegí una bobina de la tira para proyectarla.</p>
+      </div>
+      <div class="projector reveal">
+        <div class="projector__beam" aria-hidden="true"></div>
+        <div class="projector__screen flicker">
+          <video class="bw" data-screen muted loop playsinline preload="metadata"></video>
+          <span class="projector__label" data-screen-label></span>
+        </div>
+        <div class="projector__reels" data-reels role="tablist" aria-label="Elegir clip"></div>
+      </div>
+    </section>
+
+    <section class="section sheet-section" id="revelados" data-frame-section>
+      <div class="head reveal">
+        <p class="eyebrow">03 · Fotografía</p>
+        <h2 class="glitch">Revelados</h2>
+        <p>Tomas sueltas del dron, todavía en blanco y negro. Abrí una para revelarla a color. Las marcadas en rojo son mis favoritas.</p>
+      </div>
+      <div class="sheet reveal" data-sheet></div>
+    </section>
+
+    <section class="section section--paper" id="sobre-mi" data-frame-section>
+      <div class="about">
+        <div class="about__prints reveal">
+          <figure class="print print--negative"><img src="assets/img/allan.webp" alt=""></figure>
+          <figure class="print print--about">
+            <img class="bw" data-photo alt="Allan Madriz">
+            <figcaption data-photo-caption></figcaption>
+            <span class="tape"></span><span class="tape tape--b"></span>
+          </figure>
+        </div>
+        <div class="about__text">
+          <div class="head head--left reveal">
+            <p class="eyebrow">04 · Quién soy</p>
+            <h2 class="glitch">Sobre mí</h2>
+          </div>
+          <div class="reveal" data-about></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contacto" data-frame-section>
+      <div class="head reveal">
+        <p class="eyebrow">05 · Contacto</p>
+        <h2 class="glitch">Hablemos</h2>
+        <p>¿Querés una toma aérea de tu iglesia, evento o proyecto? Escribime por cualquiera de mis redes.</p>
+      </div>
+      <div class="contact-deco" aria-hidden="true">
+        <figure class="print print--loose"><img class="bw" data-loose="1" alt=""><figcaption data-loose-cap="1"></figcaption></figure>
+        <div class="contact-deco__canister" data-canister="AM 400|24 EXP"></div>
+      </div>
+      <div class="contact reveal">
+        <ul class="socials" data-socials></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" data-footer></footer>
+
+  <dialog class="modal lightbox" data-lightbox>
+    <button class="modal__close" aria-label="Cerrar" data-lb-close>✕</button>
+    <img data-lb-img alt="">
+    <div class="modal__body"><p class="eyebrow" data-lb-meta></p></div>
+  </dialog>
+
+  <script src="js/data.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/film.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

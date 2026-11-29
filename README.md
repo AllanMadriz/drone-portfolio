@@ -12,8 +12,8 @@ blanco y negro, grano, rayones, interferencia y cuenta regresiva de proyector.
 
 ## Entrada: despegue
 Al entrar (una vez por sesión del navegador) aparece el dron sobre su plataforma con el HUD de vuelo.
-Manteniendo presionado "Revelar tomas" (mouse, dedo, o Espacio/Enter) giran las hélices; al llenarse el
-círculo despega, atraviesa las nubes y aparece la página. El suelo es `fotoDespegue` en `js/data.js`.
+La animación corre sola: se arman los motores, giran las hélices, despega, atraviesa las nubes y aparece
+la página (unos 4 s). "Saltar" o un toque en cualquier parte la omite. El suelo es `fotoDespegue` en `js/data.js`.
 Para verla de nuevo, abrí el sitio en una pestaña nueva.
 
 El contacto es solo por redes (`redes` en `js/data.js`); los botones "Sugerir" de los rollos abren la primera red.

@@ -41,14 +41,8 @@
 
     <div class="takeoff__ui">
       <p class="takeoff__status" data-status>Listo para despegar</p>
-      <button class="hold" data-hold aria-describedby="takeoff-hint">
-        <svg viewBox="0 0 100 100" aria-hidden="true">
-          <circle class="hold__track" cx="50" cy="50" r="44"/>
-          <circle class="hold__fill" cx="50" cy="50" r="44" data-ring/>
-        </svg>
-        <span class="hold__label">Revelar<br>tomas</span>
-      </button>
-      <p class="takeoff__hint" id="takeoff-hint">Mantené presionado para despegar</p>
+      <div class="takeoff__meter" aria-hidden="true"><i data-meter></i></div>
+      <button type="button" class="takeoff__skip" data-skip>Saltar ▸▸</button>
     </div>
     <div class="takeoff__flash" aria-hidden="true"></div>
   </div>

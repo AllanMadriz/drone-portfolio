@@ -64,30 +64,16 @@
   transition: opacity 0.3s;
 }
 .takeoff__status { margin: 0; font-family: var(--mono); font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; }
-.hold {
-  position: relative;
-  width: 118px; height: 118px; border-radius: 50%;
-  padding: 0; border: 0; cursor: pointer;
-  background: rgba(12, 12, 11, 0.65); color: var(--white);
-  backdrop-filter: blur(4px);
-  touch-action: none; -webkit-touch-callout: none;
-  transition: transform 0.2s;
+.takeoff { cursor: pointer; } /* a tap anywhere skips the takeoff */
+.takeoff__meter { width: 180px; height: 2px; background: rgba(245, 242, 236, 0.2); }
+.takeoff__meter i { display: block; height: 100%; width: 0; background: var(--white); }
+.takeoff__skip {
+  margin-top: 6px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+  background: none; border: 1px solid rgba(245, 242, 236, 0.3); color: var(--gray-3);
+  padding: 8px 14px; cursor: pointer;
 }
-.hold:active { transform: scale(0.95); }
-.hold:focus-visible { outline: 2px solid var(--white); outline-offset: 6px; }
-/* Idle pulse so it reads as "press here" */
-.hold::after {
-  content: ""; position: absolute; inset: -8px; border-radius: 50%;
-  border: 1px solid rgba(245, 242, 236, 0.5);
-  animation: hold-pulse 1.8s ease-out infinite;
-  opacity: calc(1 - var(--p) * 4);
-}
-@keyframes hold-pulse { from { transform: scale(0.92); opacity: 0.9; } to { transform: scale(1.25); opacity: 0; } }
-.hold svg { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; }
-.hold__track { fill: none; stroke: rgba(245, 242, 236, 0.22); stroke-width: 3; }
-.hold__fill { fill: none; stroke: var(--white); stroke-width: 4; stroke-linecap: round; }
-.hold__label { position: relative; font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.4; }
-.takeoff__hint { margin: 0; font-size: 15px; color: var(--gray-3); }
+.takeoff__skip:hover, .takeoff__skip:focus-visible { color: var(--white); border-color: var(--white); }
 .takeoff__flash { position: absolute; inset: 0; z-index: 6; background: var(--white); opacity: 0; pointer-events: none; }
 
 /* Climb sequence */

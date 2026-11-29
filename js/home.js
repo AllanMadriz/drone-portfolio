@@ -2,84 +2,73 @@
   const { S, $, $$, esc, pad, reduced, reveal, prepGlitch, glitch } = window.AM;
   const { canister, strip } = window.FILM;
 
-  // ---------- Takeoff gate: hold the button to spin up the props, the drone climbs and the page opens ----------
+  // ---------- Takeoff gate: plays by itself — props spin up, the drone climbs and the page opens ----------
   const gate = $("[data-gate]");
   if (document.documentElement.classList.contains("gate-seen")) {
     gate.remove();
   } else {
     document.documentElement.classList.add("gate-open");
+    try { sessionStorage.setItem("am-gate", "1"); } catch (e) { /* storage blocked */ }
     $("[data-ground-img]").src = S.fotoDespegue || S.fotoInicio;
     $("[data-drone]").innerHTML = window.FILM.drone();
-    const hold = $("[data-hold]");
-    const ring = $("[data-ring]");
     const status = $("[data-status]");
+    const meter = $("[data-meter]");
     const altEl = $("[data-alt]");
     const velEl = $("[data-vel]");
     const props = [...$$("[data-prop]")].map((g) => ({ g, c: g.dataset.prop, a: Math.random() * 180 }));
-    const RING = 2 * Math.PI * 44;
-    const HOLD_MS = 1100;
-    ring.style.strokeDasharray = RING;
+    const IDLE_MS = 500, SPOOL_MS = 1300; // pause on the pad, then motors arm and spin up
 
-    let p = 0, holding = false, launched = false, spin = 0, last = performance.now();
+    let p = 0, launched = false, closed = false;
+    const t0 = performance.now();
+    let last = t0;
     const statusFor = (v) => launched ? "Despegando" : v === 0 ? "Listo para despegar" : v < 0.5 ? "Armando motores…" : "Motores encendidos";
     const frame = (t) => {
       const dt = Math.min(50, t - last);
       last = t;
       if (!launched) {
-        p = Math.max(0, Math.min(1, p + (holding ? dt / HOLD_MS : -dt / (HOLD_MS * 0.6))));
+        p = Math.max(0, Math.min(1, (t - t0 - IDLE_MS) / SPOOL_MS));
         if (p >= 1) launch();
       }
-      ring.style.strokeDashoffset = RING * (1 - p);
+      meter.style.width = `${Math.round(p * 100)}%`;
       // Props: stopped at rest, up to ~10 turns/s at full throttle
-      spin = launched ? 3.6 : p * 3.6;
+      const spin = launched ? 3.6 : p * 3.6;
       props.forEach((pr) => {
         pr.a = (pr.a + spin * dt) % 360;
         pr.g.querySelector(".prop__blades").setAttribute("transform", `rotate(${pr.a.toFixed(1)} ${pr.c.replace(",", " ")})`);
       });
       gate.style.setProperty("--p", launched ? 1 : p.toFixed(3));
       status.textContent = statusFor(p);
-      if (holding || p > 0 || launched) requestAnimationFrame(frame);
-      else running = false;
+      if (!closed) requestAnimationFrame(frame);
     };
-    let running = false;
-    const run = () => { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } };
-    const start = (e) => {
-      if (launched) return;
-      holding = true;
-      // Keep receiving pointerup even if the finger slides off the button
-      try { if (e) hold.setPointerCapture(e.pointerId); } catch (err) { /* not an active pointer */ }
-      run();
+    requestAnimationFrame(frame);
+
+    // Open the page: flash out the gate and hand over to the hero
+    const open = () => {
+      if (closed) return;
+      closed = true;
+      gate.classList.add("is-out");
+      document.documentElement.classList.remove("gate-open");
+      $$(".hero .glitch").forEach(glitch);
+      setTimeout(() => gate.remove(), 800);
     };
-    const stop = () => { holding = false; };
-    hold.addEventListener("pointerdown", start);
-    ["pointerup", "pointercancel", "lostpointercapture"].forEach((ev) => hold.addEventListener(ev, stop));
-    hold.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); start(); } });
-    hold.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") stop(); });
-    hold.addEventListener("contextmenu", (e) => e.preventDefault());
+    // Tapping anywhere (or the skip button) jumps straight to the page
+    gate.addEventListener("click", open);
+    if (reduced) open();
 
     // Climb: ground falls away, clouds pass, altitude counts up, then the page appears
     function launch() {
       launched = true;
-      holding = false;
-      try { sessionStorage.setItem("am-gate", "1"); } catch (e) { /* storage blocked */ }
-      hold.disabled = true;
       gate.classList.add("is-launch");
-      const t0 = performance.now(), CLIMB = reduced ? 1 : 1900;
+      const c0 = performance.now(), CLIMB = 1900;
       const count = (t) => {
-        const k = Math.min(1, (t - t0) / CLIMB);
+        const k = Math.min(1, (t - c0) / CLIMB);
         altEl.textContent = Math.round(120 * k * k);
         velEl.textContent = Math.round(36 * Math.sin(Math.PI * Math.min(1, k * 1.2)));
-        if (k < 1) requestAnimationFrame(count);
+        if (k < 1 && !closed) requestAnimationFrame(count);
       };
       requestAnimationFrame(count);
-      setTimeout(() => {
-        gate.classList.add("is-out");
-        document.documentElement.classList.remove("gate-open");
-        $$(".hero .glitch").forEach(glitch);
-      }, reduced ? 0 : 1700);
-      setTimeout(() => gate.remove(), reduced ? 50 : 2500);
+      setTimeout(open, 1700);
     }
-    run();
   }
 
   // Hero

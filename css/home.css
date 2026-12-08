@@ -161,11 +161,14 @@
   mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
   text-align: center;
 }
-/* Opacity/position are driven by scroll from home.js; a short ease keeps wheel steps smooth */
+/* Opacity/position are driven by scroll from home.js */
 .stage__step {
   position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%;
   opacity: 0; pointer-events: none;
-  transition: opacity 0.12s linear, transform 0.12s linear;
+}
+/* Mouse wheels scroll in jumps, so they get a short ease; touch stays locked to the finger */
+@media (hover: hover) and (pointer: fine) {
+  .stage__step { transition: opacity 0.12s linear, transform 0.12s linear; }
 }
 .stage__step:first-child { opacity: 1; }
 .stage__step .eyebrow { margin-bottom: 10px; }

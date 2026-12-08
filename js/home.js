@@ -122,12 +122,15 @@
       // the same moments the drone's callouts switch (drone3d.js)
       let t = p * 3 - i;                  // 0.5 = centred / fully shown
       if (i === 0) t = Math.max(t, 0.5);  // the first phrase is already in place on arrival
-      if (i === steps.length - 1) t = Math.min(t, 0.6);
-      const away = Math.abs(t - 0.5);
-      // Short crossfade at the hand-over so two headlines never sit on top of each other
-      const op = Math.min(1, Math.max(0, 1 - (away - 0.15) * 2.8));
+      if (i === steps.length - 1) t = Math.min(t, 0.5);
+      // Rock-steady and fully shown through the middle of its third, then a quick eased exit,
+      // so a phrase is never left half-faded while the finger is still
+      const d = t - 0.5;
+      const k = Math.min(1, Math.max(0, (Math.abs(d) - 0.22) / 0.26));
+      const e = k * k * (3 - 2 * k);
+      const op = 1 - e;
       s.style.opacity = op.toFixed(3);
-      s.style.transform = `translateY(${((0.5 - t) * 230).toFixed(1)}px)`;
+      s.style.transform = `translateY(${(-Math.sign(d) * e * 90).toFixed(1)}px)`;
       s.style.pointerEvents = op > 0.5 ? "auto" : "none";
     });
     stageWord.style.transform = `translateX(${(-p * 38).toFixed(2)}vw)`;

@@ -111,6 +111,9 @@
   white-space: nowrap; pointer-events: none;
 }
 .stage__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The 3D sky is opaque, so the outlined name moves just above the canvas (still under copy and HUD) */
+.has-3d .stage__word { z-index: 1; mix-blend-mode: overlay; }
+.has-3d .stage.is-night .stage__word { -webkit-text-stroke-color: rgba(241, 239, 233, 0.14); }
 
 /* Callouts: a dot on a part of the drone, a hairline out to the side, and a bracketed label.
    drone3d.js sets each one's translate() to its part's screen position every frame. */

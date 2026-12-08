@@ -1,25 +1,65 @@
 // Hero 3D drone (three.js). Modelled in code so it needs no asset licence; if SITE.modelo3d points to a
 // .glb, that model is used instead. Scroll through the hero "stage" drives the choreography.
 import * as THREE from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+import { VignetteShader } from "three/addons/shaders/VignetteShader.js";
 
 const S = window.SITE;
 const canvas = document.querySelector("[data-drone3d]");
 const stage = document.querySelector("[data-stage]");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Phones and touch tablets get the light path: no ambient occlusion, smaller shadow map
+const lite = matchMedia("(pointer: coarse)").matches || (navigator.deviceMemory || 8) <= 4;
+
+// Aerial perspective: distance haze brightens toward the sun, the way real air scatters light.
+// Patched into three's fog chunks so every fogged material shares it; the sky dome uses the
+// same glow so terrain fades seamlessly into the horizon.
+const fogU = { uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunGlow: { value: new THREE.Color(0) } };
+const GLOW = "uSunGlow * (pow(sunAmt, 6.0) + 0.6 * pow(sunAmt, 64.0))";
+THREE.ShaderChunk.fog_pars_vertex = "#ifdef USE_FOG\n varying float vFogDepth;\n varying vec3 vFogWorld;\n#endif";
+THREE.ShaderChunk.fog_vertex = `#ifdef USE_FOG
+  vFogDepth = - mvPosition.z;
+  vec4 fogW = vec4(transformed, 1.0);
+  #ifdef USE_INSTANCING
+    fogW = instanceMatrix * fogW;
+  #endif
+  vFogWorld = (modelMatrix * fogW).xyz;
+#endif`;
+THREE.ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG
+  uniform vec3 fogColor;
+  uniform float fogNear;
+  uniform float fogFar;
+  uniform vec3 uSunDir;
+  uniform vec3 uSunGlow;
+  varying float vFogDepth;
+  varying vec3 vFogWorld;
+#endif`;
+THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
+  float fogFactor = smoothstep(fogNear, fogFar, vFogDepth);
+  float sunAmt = max(dot(normalize(vFogWorld - cameraPosition), uSunDir), 0.0);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor + ${GLOW}, fogFactor);
+#endif`;
+const withFog = (m) => { m.onBeforeCompile = (sh) => Object.assign(sh.uniforms, fogU); };
 
 if (canvas && stage) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, lite ? 1.5 : 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  // Filmic curve: highlights (sun glints, city lights) roll off instead of clipping
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
   // Slightly high chase-cam: looks down enough to see the landscape the drone flies over,
@@ -27,10 +67,61 @@ if (canvas && stage) {
   camera.position.set(0, 3.4, 8.5);
   camera.lookAt(0, 0.7, 0);
 
-  const key = new THREE.DirectionalLight(0xffffff, 1.6);
-  key.position.set(3, 6, 4);
-  const ambient = new THREE.AmbientLight(0xffffff, 0.35);
-  scene.add(key, ambient);
+  // Sun (moon at night): the only shadow caster, its frustum kept tight around the drone
+  const key = new THREE.DirectionalLight(0xffffff, 2.2);
+  key.castShadow = true;
+  key.shadow.mapSize.setScalar(lite ? 1024 : 2048);
+  Object.assign(key.shadow.camera, { left: -3.2, right: 3.2, top: 3.2, bottom: -3.2, near: 1, far: 140 });
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.03;
+  key.shadow.radius = 4;
+  key.shadow.camera.updateProjectionMatrix();
+  const ambient = new THREE.AmbientLight(0xffffff, 0.08);
+  scene.add(key, key.target, ambient);
+
+  // ---------- Sky dome: gradient + sun glow + stars, also baked into the lighting environment ----------
+  const skyU = {
+    uZenith: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() },
+    uSunDir: fogU.uSunDir, uSunGlow: fogU.uSunGlow, uStars: { value: 0 }
+  };
+  const skyMat = new THREE.ShaderMaterial({
+    uniforms: skyU, side: THREE.BackSide, depthWrite: false,
+    vertexShader: `varying vec3 vDir;
+      void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform vec3 uZenith, uHorizon, uSunDir, uSunGlow; uniform float uStars;
+      varying vec3 vDir;
+      float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+      void main() {
+        vec3 d = normalize(vDir);
+        vec3 col = mix(uHorizon, uZenith, smoothstep(-0.02, 0.45, d.y));
+        float sunAmt = max(dot(d, uSunDir), 0.0);
+        col += ${GLOW} + uSunGlow * smoothstep(0.9993, 0.9997, sunAmt) * 6.0;
+        if (uStars > 0.0 && d.y > 0.0) col += step(0.9985, hash(floor(d * 300.0))) * uStars * smoothstep(0.0, 0.3, d.y) * 1.5;
+        gl_FragColor = vec4(col, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  });
+  const skyGeo = new THREE.SphereGeometry(80, 48, 24);
+  const sky = new THREE.Mesh(skyGeo, skyMat);
+  sky.renderOrder = -1;
+  scene.add(sky);
+  // Separate little scene for the environment map: same sky over a ground-coloured floor,
+  // so the drone's shell reflects real sky above and land below
+  const envScene = new THREE.Scene();
+  const envGround = new THREE.Mesh(new THREE.CircleGeometry(60, 32), new THREE.MeshBasicMaterial());
+  envGround.rotation.x = -Math.PI / 2;
+  envGround.position.y = -3;
+  envScene.add(new THREE.Mesh(skyGeo, skyMat), envGround);
+  let envRT = null, envKey = -1;
+  const bakeEnv = (k) => {
+    if (Math.abs(k - envKey) < 0.04) return;
+    envKey = k;
+    const old = envRT;
+    envRT = pmrem.fromScene(envScene, 0.02);
+    scene.environment = envRT.texture;
+    old?.dispose();
+  };
 
   // ---------- Procedural drone (folding-arm quadcopter) ----------
   const mat = {
@@ -44,7 +135,7 @@ if (canvas && stage) {
     led: new THREE.MeshBasicMaterial({ color: 0xc2352a })
   };
   // Spinning props read as semi-transparent blades over a faint blur disc
-  if (!reduced) { mat.blade.opacity = 0.6; mat.disc.opacity = 0.2; }
+  if (!reduced) { mat.blade.opacity = 0.55; mat.disc.opacity = 0.06; }
   const props = [];
 
   const buildDrone = () => {
@@ -121,10 +212,17 @@ if (canvas && stage) {
     return g;
   };
 
+  const castAll = (o) => o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
   const rig = new THREE.Group();
   scene.add(rig);
+  // Banking, inertia and wind act on this inner group so the callout anchors on the rig stay put
+  const tilt = new THREE.Group();
+  rig.add(tilt);
   let drone = buildDrone();
-  rig.add(drone);
+  castAll(drone);
+  // Blur discs would cast a solid round shadow
+  props.forEach((pr) => pr.traverse((m) => { if (m.material === mat.disc) m.castShadow = false; }));
+  tilt.add(drone);
 
   // Anchor points for the HTML callouts. They live on the rig (not the model) so they also
   // work, approximately, with a swapped-in .glb. Coordinates are in the model's nose-forward
@@ -156,9 +254,11 @@ if (canvas && stage) {
       m.scale.setScalar(3.6 / size);
       box.setFromObject(m);
       m.position.sub(box.getCenter(new THREE.Vector3()));
-      rig.remove(drone);
+      castAll(m);
+      m.traverse((o) => o.material && withFog(o.material));
+      tilt.remove(drone);
       drone = m;
-      rig.add(drone);
+      tilt.add(drone);
       props.length = 0; // a real model animates (or not) on its own
     });
   }
@@ -166,9 +266,8 @@ if (canvas && stage) {
   // ---------- Landscape the drone flies over (low-poly, fades into the horizon fog) ----------
   // Laid out along −z: mountains (morning), coast (midday), city (night). Scroll slides the
   // whole world toward the camera, so each beat of the hero flies over its own scenery.
-  const DAY_FOG = new THREE.Color(0xe8e7e3), NIGHT_FOG = new THREE.Color(0x0d1217);
-  scene.fog = new THREE.Fog(DAY_FOG.getHex(), 20, 62);
-  const hemi = new THREE.HemisphereLight(0xffffff, 0xb9b6ad, 0.9);
+  scene.fog = new THREE.Fog(0xffffff, 24, 70);
+  const hemi = new THREE.HemisphereLight(0xffffff, 0xb9b6ad, 0.6);
   scene.add(hemi);
   const GY = -5;                   // ground level, well below the drone
   const TRAVEL = 82;               // how far the world slides over the whole hero
@@ -197,6 +296,7 @@ if (canvas && stage) {
     g.computeVertexNormals();
     const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true }));
     m.position.set(0, GY, zc);
+    m.receiveShadow = true;
     return m;
   };
   const edge = (z, z0, z1) => Math.min(1, Math.max(0, Math.min(z - z1, z0 - z) / 6)); // fade relief near a biome's ends
@@ -257,8 +357,42 @@ if (canvas && stage) {
     }
     waterGeo.setAttribute("color", new THREE.BufferAttribute(cols, 3));
   }
-  const water = new THREE.Mesh(waterGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0.1, flatShading: true }));
+  // Tileable ripple normal map, built from integer-frequency sine waves so it repeats seamlessly.
+  // Own seed, so the scenery's random sequence (rnd) is unchanged.
+  const waterNormals = (() => {
+    const N = 256, c = document.createElement("canvas");
+    c.width = c.height = N;
+    const x = c.getContext("2d"), img = x.createImageData(N, N);
+    let s = 3;
+    const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const waves = Array.from({ length: 10 }, () => {
+      const fx = 1 + Math.floor(r() * 7), fy = Math.floor(r() * 9) - 4;
+      return [fx, fy, r() * 6.283, 1 / Math.hypot(fx, fy)];
+    });
+    for (let j = 0; j < N; j++) {
+      for (let i = 0; i < N; i++) {
+        let du = 0, dv = 0;
+        waves.forEach(([fx, fy, ph, a]) => {
+          const k = a * Math.cos(6.283 * (fx * i + fy * j) / N + ph);
+          du += k * fx; dv += k * fy;
+        });
+        const nx = -du * 0.12, ny = -dv * 0.12, l = Math.hypot(nx, ny, 1), o = (j * N + i) * 4;
+        img.data.set([(nx / l * 0.5 + 0.5) * 255, (ny / l * 0.5 + 0.5) * 255, (1 / l * 0.5 + 0.5) * 255, 255], o);
+      }
+    }
+    x.putImageData(img, 0, 0);
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(12, 8);
+    return t;
+  })();
+  // Glossy water: Fresnel reflections of the sky and a sun glitter path, over the depth colours
+  const water = new THREE.Mesh(waterGeo, new THREE.MeshPhysicalMaterial({
+    vertexColors: true, roughness: 0.07, metalness: 0, ior: 1.33,
+    normalMap: waterNormals, normalScale: new THREE.Vector2(0.35, 0.35), envMapIntensity: 1.2
+  }));
   water.position.set(28, GY - 0.05, -55);
+  water.receiveShadow = true;
   world.add(water);
   const waterBase = Float32Array.from(waterGeo.attributes.position.array);
   // Palm trees leaning toward the sea along the back of the beach
@@ -324,34 +458,84 @@ if (canvas && stage) {
     const h = 0.3 + Math.abs(x) * 0.05 + 1.3 * Math.abs(Math.sin(x * 1.7 + z * 0.9));
     city.setMatrixAt(i, m4.compose(v.set(x, GY, z), q, sc.set(1.7, h, 1.8)));
   });
+  city.receiveShadow = true;
   world.add(city);
-  const lampMat = new THREE.MeshBasicMaterial({ color: 0xffcf86, transparent: true, opacity: 0 });
+  // Colour above 1 so the bloom pass picks the lamps up as glowing points
+  const lampMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffcf86).multiplyScalar(4), transparent: true, opacity: 0 });
   const lamps = new THREE.InstancedMesh(new THREE.SphereGeometry(0.1, 8, 6), lampMat, lampSpots.length);
   lampSpots.forEach(([x, z], i) => lamps.setMatrixAt(i, m4.compose(v.set(x, GY + 0.35, z), q, sc.set(1, 1, 1))));
   world.add(lamps);
 
-  // Soft contact shadow under the drone, on the ground
-  const shadowTex = (() => {
-    const c = document.createElement("canvas");
-    c.width = c.height = 128;
-    const x = c.getContext("2d");
-    const grd = x.createRadialGradient(64, 64, 0, 64, 64, 64);
-    grd.addColorStop(0, "rgba(0,0,0,0.2)");
-    grd.addColorStop(1, "rgba(0,0,0,0)");
-    x.fillStyle = grd;
-    x.fillRect(0, 0, 128, 128);
-    return new THREE.CanvasTexture(c);
-  })();
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 3.2), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
-  shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = GY + 0.4;
-  shadow.renderOrder = 1;
-  scene.add(shadow);
+  // Every fogged material gets the sun-glow haze uniforms (before its first compile)
+  scene.traverse((o) => o.material && o.material !== skyMat && withFog(o.material));
+
+  // ---------- Time of day: morning over the mountains, golden hour on the coast, night in the city ----------
+  const deg = THREE.MathUtils.degToRad;
+  const sunAt = (elev, x, z) => {
+    const h = Math.cos(deg(elev)), l = Math.hypot(x, z);
+    return new THREE.Vector3(x / l * h, Math.sin(deg(elev)), z / l * h);
+  };
+  const TOD = [
+    { // morning: high sun behind the camera, pale haze
+      sun: sunAt(30, 0.95, 0.3), zenith: 0x5f8fbf, horizon: 0xbfd0dc, glow: 0x3a3022,
+      light: 0xfff2e2, power: 2.6, hemiSky: 0xd4e3ef, hemiGround: 0x6d6a52, hemi: 0.55, ground: 0x56684b
+    },
+    { // golden hour: low sun ahead, warm haze and a glitter path on the sea
+      sun: sunAt(5, 0.35, -0.94), zenith: 0x4a6a96, horizon: 0xd49a6a, glow: 0x9a4a1c,
+      light: 0xffb36e, power: 2.8, hemiSky: 0xf0c8a0, hemiGround: 0x584838, hemi: 0.45, ground: 0x6a5a40
+    },
+    { // night: cool moonlight from behind-left, stars
+      sun: sunAt(28, -0.5, 0.4), zenith: 0x060a11, horizon: 0x141d27, glow: 0x000000,
+      light: 0x9db4d8, power: 0.45, hemiSky: 0x2a3a52, hemiGround: 0x0b0d10, hemi: 0.12, ground: 0x0a0d10
+    }
+  ].map((k) => ({
+    ...k, ...Object.fromEntries(["zenith", "horizon", "glow", "light", "hemiSky", "hemiGround", "ground"]
+      .map((f) => [f, new THREE.Color(k[f])]))
+  }));
+  const sunDir = new THREE.Vector3();
+  const setTimeOfDay = (g, n) => {
+    const [a, b, t] = n > 0 ? [TOD[1], TOD[2], n] : [TOD[0], TOD[1], g];
+    const lc = (f) => a[f].clone().lerp(b[f], t);
+    sunDir.copy(a.sun).lerp(b.sun, t).normalize();
+    fogU.uSunDir.value.copy(sunDir);
+    fogU.uSunGlow.value.copy(lc("glow"));
+    skyU.uZenith.value.copy(lc("zenith"));
+    skyU.uHorizon.value.copy(lc("horizon"));
+    skyU.uStars.value = reduced ? n * 0.6 : n;
+    scene.fog.color.copy(skyU.uHorizon.value);
+    key.color.copy(lc("light"));
+    key.intensity = THREE.MathUtils.lerp(a.power, b.power, t);
+    hemi.color.copy(lc("hemiSky"));
+    hemi.groundColor.copy(lc("hemiGround"));
+    hemi.intensity = THREE.MathUtils.lerp(a.hemi, b.hemi, t);
+    envGround.material.color.copy(lc("ground"));
+    bakeEnv(g + n);
+  };
+
+  // ---------- Post-processing: ambient occlusion, bloom, AgX tone mapping, lens vignette ----------
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+  composer.addPass(new RenderPass(scene, camera));
+  let gtao = null;
+  if (!lite) {
+    gtao = new GTAOPass(scene, camera, 1, 1);
+    gtao.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.5, thickness: 1, scale: 1.2 });
+    gtao.blendIntensity = 0.9;
+    composer.addPass(gtao);
+  }
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.15, 0.5, 1.0);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+  const vignette = new ShaderPass(VignetteShader);
+  vignette.uniforms.offset.value = 0.95;
+  vignette.uniforms.darkness.value = 1.15;
+  composer.addPass(vignette);
 
   // ---------- Sizing ----------
   const resize = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     renderer.setSize(w, h, false);
+    composer.setPixelRatio(renderer.getPixelRatio());
+    composer.setSize(w, h);
     camera.aspect = w / h;
     // Back off until the drone's full span (props included, ~5.4 units) fits the screen width
     const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
@@ -359,6 +543,7 @@ if (canvas && stage) {
     // Re-aim after moving back, or a far (phone) camera keeps the near angle and frames too low
     camera.lookAt(0, 0.7, 0);
     camera.updateProjectionMatrix();
+    sky.position.copy(camera.position);
   };
   addEventListener("resize", resize);
   resize();
@@ -380,15 +565,20 @@ if (canvas && stage) {
   let visible = true;
   new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(stage);
 
+  const UP = new THREE.Vector3(0, 1, 0), vel = new THREE.Vector3(), lastPos = new THREE.Vector3();
+  const bank = { x: 0, z: 0 }, spin = { x: 0, z: 0 };
   const clock = new THREE.Clock();
   const tick = () => {
     requestAnimationFrame(tick);
+    // Delta time keeps smoothing and prop spin the same on 60 Hz and 120 Hz screens;
+    // clamped so returning from an off-screen pause doesn't jump
+    const dt = Math.min(0.05, clock.getDelta());
     if (!visible) return;
-    const t = clock.getElapsedTime();
+    const t = clock.elapsedTime;
     const target = progress();
-    prog += (target - prog) * (reduced ? 1 : 0.08);
-    smooth.x += (pointer.x - smooth.x) * 0.05;
-    smooth.y += (pointer.y - smooth.y) * 0.05;
+    prog = reduced ? target : THREE.MathUtils.damp(prog, target, 5, dt);
+    smooth.x = THREE.MathUtils.damp(smooth.x, pointer.x, 3, dt);
+    smooth.y = THREE.MathUtils.damp(smooth.y, pointer.y, 3, dt);
     const p = prog;
 
     // 0 → .35: three-quarter front view turns to profile and drifts right
@@ -403,22 +593,39 @@ if (canvas && stage) {
     rig.position.x = lerp(0, drift, a) - lerp(0, drift, b);
     rig.position.y = (reduced ? 0 : Math.sin(t * 1.6) * 0.06) + lerp(0, 0.4, c);
     rig.position.z = lerp(0, 1.6, b) - lerp(0, 2, c);
-    shadow.material.opacity = 0.8 - c * 0.5;
-    shadow.scale.setScalar(1.4 + c * 0.6);
-    shadow.position.x = rig.position.x;
+
+    // Flight dynamics: a quadcopter tilts into the direction it moves (pitch forward, roll
+    // sideways), settles with a little spring overshoot, and is nudged by gusts
+    if (dt > 0 && !reduced) {
+      vel.set(rig.position.x - lastPos.x, 0, rig.position.z - lastPos.z).divideScalar(dt)
+        .applyAxisAngle(UP, -rig.rotation.y);
+      const goal = {
+        x: THREE.MathUtils.clamp(vel.z * 0.12, -0.35, 0.35),
+        z: THREE.MathUtils.clamp(-vel.x * 0.12, -0.35, 0.35)
+      };
+      ["x", "z"].forEach((k) => {
+        spin[k] += ((goal[k] - bank[k]) * 40 - spin[k] * 9) * dt;
+        bank[k] += spin[k] * dt;
+      });
+      tilt.rotation.x = bank.x + 0.015 * Math.sin(t * 1.3 + 2) + 0.008 * Math.sin(t * 3.1);
+      tilt.rotation.z = bank.z + 0.02 * Math.sin(t * 0.9) + 0.012 * Math.sin(t * 2.3 + 1);
+      tilt.rotation.y = 0.012 * Math.sin(t * 0.6 + 4);
+    }
+    lastPos.copy(rig.position);
 
     // Fly the world past: scroll slides the landscape toward the camera, beat by beat
     world.position.z = p * TRAVEL;
-    // Night falls as the city comes in: darker fog and light, windows and street lamps on
+    // Golden hour over the coast, then night falls as the city comes in
+    const g = seg(target, 0.28, 0.55);
     const n = seg(target, 0.6, 0.76);
-    scene.fog.color.copy(DAY_FOG).lerp(NIGHT_FOG, n);
-    key.intensity = lerp(1.6, 0.35, n);
-    hemi.intensity = lerp(0.9, 0.12, n);
-    ambient.intensity = lerp(0.35, 0.08, n);
-    renderer.toneMappingExposure = lerp(1.05, 0.95, n);
+    setTimeOfDay(g, n);
+    key.target.position.copy(rig.position);
+    key.position.copy(rig.position).addScaledVector(sunDir, 30);
+    renderer.toneMappingExposure = lerp(1.0, 0.95, n);
+    bloom.strength = 0.12 + g * 0.12 + n * 0.8;
     cityMat.emissiveIntensity = n * 1.8;
-    // The studio environment lights the drone; at night it must not light the city, or the
-    // facades stay day-white. Dim its reflection and the facade colour so only windows glow.
+    // At night the environment must not light the city, or the facades stay day-white.
+    // Dim its reflection and the facade colour so only windows glow.
     cityMat.envMapIntensity = cityGround.material.envMapIntensity = lerp(1, 0.04, n);
     cityMat.color.copy(CITY_DAY).lerp(CITY_NIGHT, n);
     lampMat.opacity = n;
@@ -434,12 +641,14 @@ if (canvas && stage) {
         wp.setY(i, Math.sin(x * 0.7 + t * 1.4) * 0.08 + Math.sin(z * 0.9 - t * 1.1) * 0.06);
       }
       wp.needsUpdate = true;
+      waterNormals.offset.x += dt * 0.012;
+      waterNormals.offset.y += dt * 0.007;
     }
 
     // Props always spinning; blur disc fades in as they speed up
-    const speed = reduced ? 0 : 0.55 + b * 0.25;
+    const speed = reduced ? 0 : (33 + b * 15) * dt; // rad/s, ≈ the old 0.55–0.8 rad per 60 Hz frame
     props.forEach((pr) => { pr.rotation.y += speed * pr.userData.dir; });
-    renderer.render(scene, camera);
+    composer.render();
 
     // Pin each callout to its part on screen; show the pair that belongs to this third of the scroll
     // Raw scroll position (not the eased pose) so labels switch with the headline in home.js

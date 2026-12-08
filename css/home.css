@@ -97,86 +97,152 @@
   .hud-side--r { right: 0; }
 }
 
-/* ---------- HERO ---------- */
-.hero {
-  position: relative;
-  min-height: 100svh;
-  display: flex; align-items: center;
-  padding: 120px var(--gutter) 100px;
-  overflow: hidden;
-  background: var(--char);
+/* ---------- HERO STAGE: 3D drone pinned while the page scrolls past it ---------- */
+.stage { position: relative; height: 320vh; }
+.stage__sticky {
+  position: sticky; top: 0; height: 100svh; overflow: hidden;
+  background: radial-gradient(ellipse 70% 60% at 50% 45%, #fbfbf9 0%, var(--fog) 62%, #d9d8d3 100%);
 }
-.hero__media {
-  position: absolute; inset: 0;
-  background:
-    radial-gradient(ellipse 60% 50% at 12% 8%, rgba(245, 242, 236, 0.16), transparent 70%),
-    radial-gradient(ellipse 50% 60% at 95% 100%, rgba(245, 242, 236, 0.07), transparent 70%),
-    var(--char);
+/* Giant outlined name behind the drone */
+.stage__word {
+  position: absolute; left: 50%; top: 44%; translate: -50% -50%; margin: 0;
+  font-size: clamp(120px, 27vw, 430px); font-weight: 200; letter-spacing: -0.05em; line-height: 1;
+  color: transparent; -webkit-text-stroke: 1px rgba(22, 22, 21, 0.13);
+  white-space: nowrap; pointer-events: none;
 }
-.hero__media video, .hero__media img {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%; object-fit: cover;
-  opacity: 0.32;
-  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.35), #000 60%);
-}
-.hero__media img { animation: kenburns 30s ease-in-out infinite alternate; }
-@keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.12) translate(-2%, 1%); } }
+.stage__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-.viewfinder {
-  position: absolute; inset: 84px var(--gutter) 28px;
-  pointer-events: none;
-  font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--gray-3);
+/* Callouts: a dot on a part of the drone, a hairline out to the side, and a bracketed label.
+   drone3d.js sets each one's translate() to its part's screen position every frame. */
+.callouts { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.callout { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 0.35s; }
+.callout.is-on { opacity: 1; }
+.callout__in {
+  display: flex; align-items: center; gap: 8px;
+  translate: -5px -50%;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--white); white-space: nowrap;
 }
-.viewfinder > * { position: absolute; }
-.vf__c { width: 30px; height: 30px; border: 0 solid var(--gray-3); opacity: 0.7; }
+.callout__in i { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--safelight); background: var(--fog); }
+.callout__in b { flex: none; width: var(--len, 60px); height: 1px; background: var(--white); opacity: 0.5; transform-origin: left; transform: scaleX(0); transition: transform 0.45s 0.1s; }
+.callout.is-on .callout__in b { transform: scaleX(1); }
+.callout__in span { padding: 4px 8px; background: rgba(232, 231, 227, 0.75); backdrop-filter: blur(3px); }
+/* Left-side callouts mirror: label, line, then the dot on the part */
+.callout--left .callout__in { flex-direction: row-reverse; translate: calc(-100% + 5px) -50%; }
+.callout--left .callout__in b { transform-origin: right; }
+/* Phones: dot on the part, a vertical hairline down past the drone, label underneath */
+.callout--down .callout__in { flex-direction: column; gap: 0; translate: -50% -5px; }
+.callout--down .callout__in b { width: 1px; height: var(--len, 40px); transform-origin: top; transform: scaleY(0); }
+.callout--down.is-on .callout__in b { transform: scaleY(1); }
+.callout--down .callout__in span { translate: var(--dx, 0) 0; }
+.stage__hud, .showreel__hud {
+  position: absolute; inset: 84px var(--gutter) 28px; z-index: 2; pointer-events: none;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--gray-2);
+}
+.stage__hud > *, .showreel__hud > * { position: absolute; }
+.vf__c { width: 30px; height: 30px; border: 0 solid currentColor; opacity: 0.6; }
 .vf__c--tl { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
 .vf__c--tr { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
 .vf__c--bl { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
 .vf__c--br { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
-.vf__info { top: 10px; left: 44px; }
-.vf__count { top: 10px; right: 44px; color: var(--white); }
-.vf__meter {
-  bottom: 10px; left: 50%; translate: -50% 0;
-  display: flex; gap: 22px; padding-bottom: 10px;
-}
-.vf__meter i {
-  position: absolute; bottom: 0; left: 50%;
-  width: 2px; height: 8px; background: var(--safelight);
-  animation: needle 4s ease-in-out infinite alternate;
-}
-@keyframes needle { 0% { left: 30%; } 40% { left: 55%; } 70% { left: 46%; } 100% { left: 62%; } }
+.stage__tag--tl { top: 10px; left: 44px; }
+.stage__tag--tr { top: 10px; right: 44px; }
+.stage__tag--bl { bottom: 10px; left: 44px; }
+.stage__tag--br { bottom: 10px; right: 44px; }
+.stage__tag b { font-weight: 500; color: var(--white); }
+.rec-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--safelight); vertical-align: 1px; animation: rec 1.2s steps(2) infinite; }
+@keyframes rec { 50% { opacity: 0.2; } }
 
-.hero__content { position: relative; z-index: 2; max-width: min(720px, 60%); }
-.hero__name {
-  font-size: clamp(72px, 14vw, 210px);
-  font-variation-settings: "wdth" 62;
-  font-weight: 900;
-  line-height: 0.82;
-  letter-spacing: -0.01em;
-  margin-bottom: 28px;
+/* Headline sits above the drone (the drone owns the centre), rolling through a faded window */
+.stage__copy {
+  position: absolute; z-index: 3; left: 50%; top: 112px; translate: -50% 0;
+  width: min(900px, calc(100% - 2 * var(--gutter)));
+  height: clamp(190px, 27vh, 250px); overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+  text-align: center;
 }
-.hero__name .glitch { display: block; }
-.hero__outline { color: transparent; -webkit-text-stroke: 1.5px var(--white); }
-.hero__outline.is-glitching::before { -webkit-text-stroke: 0; }
-.hero__lema {
-  font-family: var(--mono); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--white); margin: 0 0 14px;
+/* Opacity/position are driven by scroll from home.js; a short ease keeps wheel steps smooth */
+.stage__step {
+  position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.12s linear, transform 0.12s linear;
 }
-.hero__intro { max-width: 480px; color: var(--gray-3); margin: 0 0 34px; }
-.hero__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.stage__step:first-child { opacity: 1; }
+.stage__step .eyebrow { margin-bottom: 10px; }
+.stage__step h1, .stage__step h2 {
+  font-weight: 300; font-variation-settings: "wdth" 100;
+  font-size: clamp(28px, 3.6vw, 56px); line-height: 1.08; letter-spacing: -0.03em;
+}
+.stage__step h1 span, .stage__step h2 span { color: var(--gray-2); }
+.stage__cta {
+  display: inline-block; margin-top: 16px;
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+  text-decoration: none; padding-bottom: 4px; border-bottom: 1px solid var(--safelight);
+}
+.stage__scroll {
+  position: absolute; z-index: 3; right: var(--gutter); bottom: clamp(80px, 13vh, 130px); margin: 0;
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gray-2);
+}
+.stage__scroll span { display: inline-block; animation: nudge 1.6s ease-in-out infinite; }
+@keyframes nudge { 50% { transform: translateY(5px); } }
+.stage__word { transition: transform 0.12s linear; }
 
-/* Scattered analog objects */
-.deco { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
-.deco > * { position: absolute; transform: translateY(var(--py, 0)) rotate(var(--rot, 0deg)); }
+/* Altimeter: a tick tape on the right edge that rolls with scroll, like the drone's HUD */
+.altimeter {
+  position: absolute; z-index: 3; right: calc(var(--gutter) + 10px); top: 50%; translate: 0 -50%;
+  width: 44px; height: 46vh; overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent);
+}
+.altimeter__tape {
+  position: absolute; inset: 0;
+  background:
+    repeating-linear-gradient(180deg, var(--gray-2) 0 1px, transparent 1px 60px) right 0 top 0 / 26px 100%,
+    repeating-linear-gradient(180deg, var(--gray-2) 0 1px, transparent 1px 12px) right 0 top 0 / 12px 100%;
+  background-repeat: repeat-y;
+  opacity: 0.7;
+}
+.altimeter__mark { position: absolute; right: 0; top: 50%; width: 44px; height: 2px; background: var(--safelight); }
+
+/* Route progress: three legs of the flight with a line that fills as you scroll */
+.route {
+  position: absolute; z-index: 3; left: 50%; bottom: 40px; translate: -50% 0;
+  display: flex; gap: clamp(16px, 4vw, 48px); margin: 0; padding: 0 0 10px; list-style: none;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gray-2);
+}
+.route li { transition: color 0.3s; white-space: nowrap; }
+.route li span { color: var(--gray-2); margin-right: 4px; }
+.route li.is-on { color: var(--white); }
+.route li.is-on span { color: var(--safelight); }
+.route::before, .route__fill { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; }
+.route::before { background: var(--line-dark); }
+.route__fill { background: var(--white); transform: scaleX(0); transform-origin: left; transition: transform 0.12s linear; }
+
+/* ---------- SHOWREEL: letterbox closes to cinemascope while scrolling ---------- */
+.showreel { position: relative; height: 260vh; }
+.showreel__sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #080807; }
+.showreel__video { width: 100%; height: 100%; object-fit: cover; }
+.showreel__bar { position: absolute; left: 0; right: 0; z-index: 1; height: 0; background: #080807; }
+.showreel__bar--top { top: 0; }
+.showreel__bar--bottom { bottom: 0; }
+.showreel__hud { color: rgba(245, 242, 236, 0.75); }
+.showreel__hud b { color: #f5f2ec; font-weight: 500; }
+.showreel__title {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 2; margin: 0;
+  font-size: clamp(60px, 13vw, 200px); font-weight: 300; letter-spacing: -0.04em; color: #f5f2ec;
+  text-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+/* Photo prints still used in Vuelos, Sobre mí and Contacto */
 .print {
   margin: 0;
-  background: var(--white);
+  background: #f7f5f0;
   padding: 12px 12px 54px;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.18);
 }
 .print img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
 /* Portraits: keep the head in frame instead of centre-cropping it off */
-.print--hero img, .print--about img, .print--negative img { object-position: 50% 6%; }
+.print--about img, .print--negative img { object-position: 50% 6%; }
 .print figcaption {
   position: absolute; left: 14px; right: 14px; bottom: 12px;
   font-family: var(--hand); font-size: clamp(20px, 2vw, 26px); line-height: 1; color: var(--gray-1);
@@ -190,41 +256,6 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
 }
 .tape--b { top: auto; bottom: -12px; left: 82%; rotate: 32deg; width: 70px; }
-.print--hero { --rot: 7deg; right: 9vw; top: 16%; width: clamp(190px, 19vw, 270px); animation: sway 7s ease-in-out infinite alternate; }
-@keyframes sway { to { rotate: -2deg; } }
-.deco__canister { --rot: -16deg; right: 27vw; bottom: 10%; width: clamp(80px, 8vw, 120px); filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.5)); }
-.deco__strip { --rot: -9deg; right: -60px; bottom: 6%; width: clamp(300px, 34vw, 480px); filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.55)); }
-
-/* ---------- REEL ---------- */
-.reel {
-  position: relative;
-  height: 128px;
-  overflow: hidden;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 8px, var(--paper) 8px 18px, transparent 18px 26px) top 8px left / 100% 12px no-repeat,
-    repeating-linear-gradient(90deg, transparent 0 8px, var(--paper) 8px 18px, transparent 18px 26px) bottom 8px left / 100% 12px no-repeat,
-    #111;
-  border-block: 1px solid var(--line-dark);
-}
-.reel__track {
-  position: absolute; top: 28px; bottom: 28px; left: 0;
-  display: flex; gap: 10px;
-  animation: reel 40s linear infinite;
-}
-@keyframes reel { to { transform: translateX(-50%); } }
-.reel__frame {
-  position: relative;
-  width: 112px; flex: none;
-  background: linear-gradient(160deg, #3d3b37, #6d6a64);
-  background-size: cover; background-position: center 12%;
-}
-.reel__frame:nth-child(3n) { background: linear-gradient(200deg, #2a2926, #8a867f); }
-.reel__frame { filter: grayscale(1) contrast(1.1) brightness(0.85); }
-.reel__frame span {
-  position: absolute; bottom: -18px; left: 0;
-  font-family: var(--mono); font-size: 8px; letter-spacing: 0.1em; color: #b39a6c;
-}
-.reel:hover .reel__track { animation-play-state: paused; }
 
 /* ---------- Section heads ---------- */
 .head { margin-bottom: clamp(48px, 7vw, 80px); }
@@ -421,12 +452,6 @@
 
 /* ---------- RESPONSIVE ---------- */
 @media (max-width: 1000px) {
-  .hero { flex-direction: column; align-items: flex-start; justify-content: flex-end; }
-  .hero__content { max-width: 100%; }
-  .deco { position: relative; inset: auto; height: 300px; width: 100%; margin-top: 40px; order: 2; }
-  .print--hero { right: auto; left: 4%; top: 0; width: 170px; }
-  .deco__canister { right: 30%; bottom: 10%; width: 80px; }
-  .deco__strip { right: -40px; bottom: 0; width: 320px; }
   .roll, .about, .contact { grid-template-columns: 1fr; }
   .print--rolls, .contact-deco { display: none; }
   .sheet { grid-template-columns: repeat(3, 1fr); }
@@ -434,12 +459,93 @@
   .about__prints { max-width: 400px; }
 }
 @media (max-width: 560px) {
-  .vf__meter, .vf__info { display: none; }
-  .deco { height: 250px; }
-  .deco__canister { right: 6%; bottom: 34%; }
-  .deco__strip { width: 280px; right: -90px; }
+  .stage__tag--tr, .stage__tag--br, .stage__tag--bl { display: none; }
+  .stage__copy { top: 96px; height: 200px; }
+  .callout__in { font-size: 9px; letter-spacing: 0.08em; gap: 5px; }
+
+  .stage__scroll { display: none; } /* the route line already says "keep going" */
+  .route { bottom: 46px; gap: 14px; font-size: 10px; letter-spacing: 0.1em; }
+  .altimeter { right: 8px; width: 28px; height: 36vh; }
+  .altimeter__mark { width: 28px; }
   .sheet { grid-template-columns: repeat(2, 1fr); padding: 30px 12px 36px; rotate: 0deg; }
   .roll__gear { height: 150px; }
   .roll__gear .canister { width: 88px; }
   .roll__film { left: 70px; }
 }
+
+/* ---------- CLEAN CINEMA THEME (home only) ----------
+   The home page runs light: the shared tokens are flipped here (page "black" becomes fog, "white"
+   becomes ink) and only the darkroom-style objects keep their own dark colours. */
+.home {
+  --fog: #e8e7e3;
+  --black: #e8e7e3;
+  --char: #dfded9;
+  --ink: #f3f2ee;
+  --white: #161615;
+  --gray-1: #2c2b28;
+  --gray-2: #85837e;
+  --gray-3: #63615c;
+  --paper: #f3f1ec;
+  --line-dark: rgba(22, 22, 21, 0.14);
+}
+/* The takeoff gate stays a dark flight screen */
+.home .takeoff { --black: #0c0c0b; --white: #f5f2ec; --gray-2: #6d6a64; --gray-3: #a8a49c; }
+/* Calmer film texture: faint grain, no scratches, vignette or interference band */
+.home .grain { opacity: 0.045; }
+.home .vignette, .home .scratches, .home .tracking { display: none; }
+.home.jolt main { animation: none; }
+.home .nav { background: rgba(232, 231, 227, 0.8); }
+.home .nav.is-scrolled { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08); }
+/* Thin, oversized headings */
+.home .head h2 {
+  font-weight: 300; font-variation-settings: "wdth" 100;
+  text-transform: none; letter-spacing: -0.045em; line-height: 0.95;
+  font-size: clamp(60px, 10vw, 156px);
+}
+.home .roll__text h3 { font-weight: 400; font-variation-settings: "wdth" 100; text-transform: none; letter-spacing: -0.025em; }
+.home .roll:hover h3 { color: var(--white); text-shadow: none; }
+.home .section--paper { color: var(--white); }
+/* Dark objects on the light page keep light text */
+.home .projector__label { color: #f5f2ec; }
+.home .projector__reels button { color: #a8a49c; }
+.home .projector__reels button[aria-selected="true"] span { color: #f5f2ec; }
+.home .socials a { font-weight: 400; font-variation-settings: "wdth" 100; text-transform: none; letter-spacing: -0.02em; }
+
+/* ---------- Night over the city + closing mist ---------- */
+/* Dark sky behind the canvas; drone3d.js sets --night (0 → 1) as the city comes in */
+.stage__night {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 80% 60% at 50% 25%, #1c2631 0%, #0d1217 70%);
+  opacity: var(--night, 0);
+}
+/* At night the copy, HUD and callouts flip to light ink */
+.stage__sticky { --callout-bg: rgba(232, 231, 227, 0.75); transition: color 0.4s; }
+.stage.is-night .stage__sticky {
+  --white: #f1efe9; --gray-2: #a3a199; --gray-3: #c4c2ba;
+  --line-dark: rgba(241, 239, 233, 0.2); --fog: #0d1217;
+  --callout-bg: rgba(13, 18, 23, 0.6);
+  color: #f1efe9;
+}
+.callout__in span { background: var(--callout-bg); }
+/* Mist: rolls in over the last stretch of the flight (--mist) and the showreel opens inside it */
+.stage__mist {
+  position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden;
+  opacity: var(--mist, 0);
+  background: linear-gradient(to top, #080807 0%, rgba(18, 22, 26, 0.94) 42%, rgba(46, 52, 58, 0.7) 74%, rgba(70, 76, 82, 0.45) 100%);
+}
+.stage__mist i {
+  position: absolute; width: 90vmax; height: 40vmax; border-radius: 50%;
+  background: radial-gradient(rgba(170, 176, 182, 0.35), transparent 65%);
+  filter: blur(30px);
+  animation: mist-drift 14s ease-in-out infinite alternate;
+}
+.stage__mist i:nth-child(1) { left: -30vmax; top: 10%; }
+.stage__mist i:nth-child(2) { right: -35vmax; top: 35%; animation-duration: 18s; animation-direction: alternate-reverse; }
+.stage__mist i:nth-child(3) { left: 10%; bottom: -20vmax; animation-duration: 22s; }
+@keyframes mist-drift { to { transform: translateX(18vmax); } }
+.showreel__mist {
+  z-index: 3; opacity: 1;
+  /* Mirror of the hero mist: solid at the top where it meets the hero's dark base */
+  background: linear-gradient(to bottom, #080807 0%, rgba(18, 22, 26, 0.94) 38%, rgba(46, 52, 58, 0.7) 72%, rgba(70, 76, 82, 0.4) 100%);
+}
+.showreel__title { z-index: 4; }

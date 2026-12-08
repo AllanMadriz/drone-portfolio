@@ -9,7 +9,7 @@
   } else {
     document.documentElement.classList.add("gate-open");
     try { sessionStorage.setItem("am-gate", "1"); } catch (e) { /* storage blocked */ }
-    $("[data-ground-img]").src = S.fotoDespegue || S.fotoInicio;
+    $("[data-ground-img]").src = S.fotoDespegue;
     $("[data-drone]").innerHTML = window.FILM.drone();
     const status = $("[data-status]");
     const meter = $("[data-meter]");
@@ -71,21 +71,11 @@
     }
   }
 
-  // Hero
-  $("[data-lema]").textContent = S.lema;
-  $("[data-intro]").textContent = S.intro;
   const G = S.galeria || [];
-  const heroMedia = $("[data-hero-media]");
-  if (S.videoInicio) {
-    heroMedia.innerHTML = `<video class="bw" src="${esc(S.videoInicio)}" poster="${esc(S.fotoInicio || "")}" autoplay muted loop playsinline></video>`;
-  } else if (S.fotoInicio) {
-    heroMedia.innerHTML = `<img class="bw" src="${esc(S.fotoInicio)}" alt="">`;
-  }
   $$("[data-canister]").forEach((el) => {
     const [a, b] = el.dataset.canister.split("|");
     el.innerHTML = canister(a, b);
   });
-  $("[data-strip]").innerHTML = strip([G[0]?.src, S.foto, G[2]?.src], 6, S.rollo);
 
   // Loose prints scattered around sections
   [G[4], G[5]].forEach((g, i) => {
@@ -94,16 +84,85 @@
     $(`[data-loose-cap="${i}"]`).textContent = g.titulo.toLowerCase();
   });
 
-  // Exposure counter ticks up slowly while on the page
-  let exp = 1;
-  const expEl = $("[data-exp]");
-  setInterval(() => { exp = exp % 36 + 1; expEl.textContent = `EXP ${pad(exp)}`; }, 2600);
-
-  // Moving reel between hero and projects
-  const reelSrc = [...G.map((g) => g.src), S.foto];
-  const reelFrames = reelSrc.map((src, i) =>
-    `<div class="reel__frame" style="background-image:url('${esc(src)}')"><span>${pad(i + 1)} ▸ ${pad(i + 1)}A</span></div>`).join("");
-  $("[data-reel]").innerHTML = reelFrames + reelFrames;
+  // ---------- Hero stage (the 3D drone itself lives in drone3d.js) ----------
+  const timecode = (sec) => {
+    const f = Math.floor(sec * 24);
+    return [Math.floor(f / 86400), Math.floor(f / 1440) % 60, Math.floor(f / 24) % 60, f % 24].map((n) => pad(n)).join(":");
+  };
+  const stage = $("[data-stage]");
+  const steps = $$("[data-step]");
+  const stageAlt = $("[data-stage-alt]");
+  const stageWord = $("[data-stage-word]");
+  const altTape = $("[data-alt-tape]");
+  const routeFill = $("[data-route-fill]");
+  const routeItems = $$("[data-route]");
+  const scrollHint = $("[data-scroll-hint]");
+  const stageTc = $("[data-tc]");
+  const reelSec = $("[data-showreel]");
+  const reelVideo = $("[data-reel-video]");
+  const bars = $$("[data-bar]");
+  const ratioEl = $("[data-ratio]");
+  const reelTitle = $("[data-reel-title]");
+  const reelMist = $("[data-reel-mist]");
+  const reelTc = $("[data-reel-tc]");
+  if (S.showreel) {
+    reelVideo.src = S.showreel.src;
+    reelVideo.poster = S.showreel.poster || "";
+  }
+  const sectionProgress = (el) => {
+    const r = el.getBoundingClientRect();
+    return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+  };
+  const onScroll = () => {
+    // Stage: everything here is tied to scroll so it reads as movement, not a frozen screen
+    const p = sectionProgress(stage);
+    // Each phrase rides up through its third of the track: enters from below, holds, leaves upward
+    steps.forEach((s, i) => {
+      // Each phrase is centred in the middle of its third and hands over at ⅓ and ⅔,
+      // the same moments the drone's callouts switch (drone3d.js)
+      let t = p * 3 - i;                  // 0.5 = centred / fully shown
+      if (i === 0) t = Math.max(t, 0.5);  // the first phrase is already in place on arrival
+      if (i === steps.length - 1) t = Math.min(t, 0.6);
+      const away = Math.abs(t - 0.5);
+      // Short crossfade at the hand-over so two headlines never sit on top of each other
+      const op = Math.min(1, Math.max(0, 1 - (away - 0.15) * 2.8));
+      s.style.opacity = op.toFixed(3);
+      s.style.transform = `translateY(${((0.5 - t) * 230).toFixed(1)}px)`;
+      s.style.pointerEvents = op > 0.5 ? "auto" : "none";
+    });
+    stageWord.style.transform = `translateX(${(-p * 38).toFixed(2)}vw)`;
+    altTape.style.backgroundPositionY = `${(p * 1200).toFixed(1)}px`;
+    routeFill.style.transform = `scaleX(${p.toFixed(3)})`;
+    const idx = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
+    routeItems.forEach((li, i) => li.classList.toggle("is-on", i <= idx));
+    scrollHint.style.opacity = Math.max(0, 1 - p * 12);
+    stageAlt.textContent = Math.round(p * 120);
+    // Showreel: letterbox closes from 16:9 to 2.39:1 (cinemascope). On a phone held upright those
+    // ratios leave a thin strip, so there it starts full screen and closes to a 4:5 frame instead.
+    const q = sectionProgress(reelSec);
+    const w = innerWidth, h = innerHeight;
+    const portrait = h > w * 1.2;
+    const startH = portrait ? h : Math.min(h, w / 1.78);
+    const endH = portrait ? Math.min(h, w * 1.25) : Math.min(h, w / 2.39);
+    const frameH = startH + (endH - startH) * Math.min(1, q * 1.6);
+    const bar = Math.max(0, (h - frameH) / 2);
+    bars.forEach((b) => (b.style.height = `${bar}px`));
+    ratioEl.textContent = (w / frameH).toFixed(2);
+    reelTitle.style.opacity = Math.max(0, 1 - q * 4);
+    // The mist the flight ended in clears as the showreel scrolls in
+    reelMist.style.opacity = Math.max(0, 1 - q * 4.5).toFixed(3);
+  };
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", onScroll);
+  onScroll();
+  const t0 = performance.now();
+  setInterval(() => {
+    stageTc.textContent = timecode((performance.now() - t0) / 1000);
+    reelTc.textContent = timecode(reelVideo.currentTime || 0);
+  }, 1000 / 24);
+  new IntersectionObserver(([en]) => {
+    if (en.isIntersecting) reelVideo.play().catch(() => {}); else reelVideo.pause();
+  }, { threshold: 0.25 }).observe(reelSec);
 
   // Projector: pick a reel, it plays on the screen while the section is in view
   const P = S.proyeccion || [];
@@ -201,16 +260,6 @@
   $("[data-socials]").innerHTML = S.redes
     .map((r) => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.nombre)} <span>${esc(r.usuario)} ↗</span></a></li>`)
     .join("");
-
-  // Light parallax on the scattered hero objects
-  if (!reduced) {
-    const items = $$("[data-depth]");
-    addEventListener("scroll", () => {
-      const y = scrollY;
-      if (y > innerHeight * 1.2) return;
-      items.forEach((el) => el.style.setProperty("--py", `${-y * el.dataset.depth}px`));
-    }, { passive: true });
-  }
 
   prepGlitch();
   reveal();

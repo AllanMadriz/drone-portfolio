@@ -22,8 +22,9 @@ El contacto es solo por redes (`redes` en `js/data.js`); los botones "Sugerir" d
 - **Iglesia nueva:** copiá un bloque en `iglesias` dentro de `js/data.js`.
 - **Video de YouTube:** `youtube: "ABC123"` (de `youtube.com/watch?v=ABC123`). La portada sale sola.
 - **Video propio:** `video: "assets/videos/archivo.mp4"`. **Portada propia:** `portada: "assets/img/archivo.jpg"`.
-- **Video de fondo del inicio:** `videoInicio: "assets/videos/hero.mp4"` (corto, sin audio).
-- **Revelados:** lista `galeria` (al abrir una foto se revela a color) en `js/data.js`; fotos en `assets/img/aereas/`. `marcada: true` la encierra en rojo. Esas mismas fotos llenan la tira de película, las copias sueltas y el fondo del inicio (`fotoInicio`).
+- **Inicio (dron 3D):** `js/drone3d.js` dibuja el dron con three.js y lo mueve con el scroll. Para usar un modelo real, poné un `.glb` con licencia en `assets/3d/` y su ruta en `modelo3d` (`js/data.js`).
+- **Showreel:** `showreel` en `js/data.js` (`assets/videos/showreel.mp4`). Al hacer scroll las barras de cine pasan de 16:9 a 2.39:1.
+- **Revelados:** lista `galeria` (al abrir una foto se revela a color) en `js/data.js`; fotos en `assets/img/aereas/`. `marcada: true` la encierra en rojo. Esas mismas fotos se usan en las copias sueltas.
 - **Proyección:** lista `proyeccion` en `js/data.js`; clips en `assets/videos/`.
 - Fotos y videos se muestran en blanco y negro automáticamente.
 
@@ -34,7 +35,7 @@ Recorte de 8 s, sin audio, blanco y negro, ~1–2 MB, más su portada:
 ffmpeg -ss 12 -t 8 -i "G:\DCIM\DJI_001\VIDEO.MP4" -an -vf "scale=960:-2,fps=30,hue=s=0" -c:v libx264 -preset slow -crf 30 -pix_fmt yuv420p -movflags +faststart assets/videos/nombre.mp4
 ffmpeg -ss 1 -i assets/videos/nombre.mp4 -frames:v 1 -q:v 5 assets/videos/nombre.jpg
 ```
-Para el fondo del inicio usá `scale=1280:-2` y `-t 12`.
+El showreel usa 5 s de cada clip a 1280×720, unidos con fundidos.
 
 ## Vuelos (proyectos)
 | Vuelo | Página | Estética | Datos en `data.js` |

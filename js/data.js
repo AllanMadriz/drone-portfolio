@@ -9,13 +9,11 @@
 window.SITE = {
   nombre: "Allan Madriz",
   rollo: "AM 400", // el "rollo" de la marca: aparece en bordes de película y etiquetas
-  lema: "Piloto de dron · Desarrollador de software · Costa Rica",
-  intro: "Grabo Costa Rica desde arriba, un vuelo a la vez. Proyectos personales, historias de pueblo y lugares que vale la pena mirar dos veces.",
 
-  // Video de fondo del inicio (opcional, corto y sin audio). Ej: "assets/videos/hero.mp4"
-  videoInicio: "assets/videos/inicio.mp4",
-  // Imagen que se ve mientras carga el video (o si no hay video)
-  fotoInicio: "assets/videos/inicio.jpg",
+  // Showreel del inicio (barras de cine). Armado con los clips de "proyeccion".
+  showreel: { src: "assets/videos/showreel.mp4", poster: "assets/videos/showreel.jpg" },
+  // Dron 3D del inicio: vacío = dron modelado en código. Con un .glb propio, ej: "assets/3d/dron.glb"
+  modelo3d: "",
   // Suelo que se ve bajo el dron en la pantalla de despegue
   fotoDespegue: "assets/img/aereas/aereo-0003.jpg",
 

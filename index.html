@@ -15,8 +15,8 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/home.css">
 </head>
-<body>
-  <div class="takeoff" data-gate role="dialog" aria-modal="true" aria-label="Despegue: mantené presionado el botón para entrar">
+<body class="home">
+  <div class="takeoff" data-gate role="dialog" aria-modal="true" aria-label="Despegue: animación de entrada">
     <div class="takeoff__ground" aria-hidden="true">
       <img class="bw" data-ground-img alt="">
       <div class="pad"><span>H</span></div>
@@ -62,42 +62,75 @@
   </header>
 
   <main>
-    <section class="hero" id="inicio" data-frame-section>
-      <div class="hero__media flicker" data-hero-media></div>
-      <div class="viewfinder" aria-hidden="true">
-        <span class="vf__c vf__c--tl"></span><span class="vf__c vf__c--tr"></span>
-        <span class="vf__c vf__c--bl"></span><span class="vf__c vf__c--br"></span>
-        <span class="vf__info">ISO 400 · f/2.8 · 1/250</span>
-        <span class="vf__count" data-exp>EXP 01</span>
-        <div class="vf__meter"><span>−2</span><span>−1</span><span>0</span><span>+1</span><span>+2</span><i></i></div>
-      </div>
-
-      <div class="hero__content">
-        <p class="eyebrow reveal is-visible"><b>●</b> Rollo <span data-roll></span> · Costa Rica</p>
-        <h1 class="hero__name">
-          <span class="glitch">ALLAN</span>
-          <span class="glitch hero__outline">MADRIZ</span>
-        </h1>
-        <p class="hero__lema" data-lema></p>
-        <p class="hero__intro" data-intro></p>
-        <div class="hero__actions">
-          <a href="#vuelos" class="btn btn--solid">Ver los vuelos ↓</a>
-          <a href="#contacto" class="btn">Contacto</a>
+    <!-- Hero stage: tall scroll track; the drone stays pinned and moves with scroll -->
+    <section class="stage" id="inicio" data-stage data-frame-section>
+      <div class="stage__sticky">
+        <p class="stage__word" data-stage-word aria-hidden="true">madriz</p>
+        <i class="stage__night" aria-hidden="true"></i>
+        <canvas class="stage__canvas" data-drone3d aria-label="Dron en 3D" role="img"></canvas>
+        <!-- Labels pinned to parts of the 3D drone; drone3d.js moves them, two per beat -->
+        <div class="callouts" aria-hidden="true">
+          <div class="callout" data-callout="lens" data-beat="0"><span class="callout__in"><i></i><b></b><span>[ Cámara ] gimbal estabilizado</span></span></div>
+          <div class="callout" data-callout="prop" data-beat="0"><span class="callout__in"><i></i><b></b><span>[ Hélices ] vuelo estable</span></span></div>
+          <div class="callout" data-callout="nose" data-beat="1"><span class="callout__in"><i></i><b></b><span>[ Sensores ] visión frontal</span></span></div>
+          <div class="callout" data-callout="top" data-beat="1"><span class="callout__in"><i></i><b></b><span>[ GPS ] 14 satélites</span></span></div>
+          <div class="callout" data-callout="lens" data-beat="2"><span class="callout__in"><i></i><b></b><span>[ 4K · 60 FPS ] grabación</span></span></div>
+          <div class="callout" data-callout="rear" data-beat="2"><span class="callout__in"><i></i><b></b><span>[ Edición ] color y montaje</span></span></div>
         </div>
-      </div>
-
-      <div class="deco" aria-hidden="true">
-        <figure class="print print--hero" data-depth="0.12">
-          <img class="bw" src="assets/img/allan.webp" alt="">
-          <figcaption>rollo 01 — frame 07</figcaption>
-          <span class="tape"></span>
-        </figure>
-        <div class="deco__canister" data-depth="0.25" data-canister="AM 400|36 EXP"></div>
-        <div class="deco__strip" data-depth="0.18" data-strip></div>
+        <div class="stage__hud" aria-hidden="true">
+          <span class="vf__c vf__c--tl"></span><span class="vf__c vf__c--tr"></span>
+          <span class="vf__c vf__c--bl"></span><span class="vf__c vf__c--br"></span>
+          <span class="stage__tag stage__tag--tl"><i class="rec-dot"></i> REC · <span data-tc>00:00:00:00</span></span>
+          <span class="stage__tag stage__tag--tr">[ 4K · 60 FPS ]</span>
+          <span class="stage__tag stage__tag--bl">[ ALT <b data-stage-alt>0</b> M ]</span>
+          <span class="stage__tag stage__tag--br">GPS ● 14 SAT</span>
+        </div>
+        <div class="stage__copy">
+          <div class="stage__step is-on" data-step="0">
+            <p class="eyebrow"><span data-name></span> · Costa Rica</p>
+            <h1>Costa Rica desde el aire. <span>Vuelos, historias y lugares contados con dron.</span></h1>
+            <a href="#vuelos" class="stage__cta">Ver los vuelos ↓</a>
+          </div>
+          <div class="stage__step" data-step="1">
+            <p class="eyebrow">[ Vuelos ]</p>
+            <h2>Cada vuelo es una historia. <span>Iglesias, volcanes y lo que viene.</span></h2>
+          </div>
+          <div class="stage__step" data-step="2">
+            <p class="eyebrow">[ Filmmaking ]</p>
+            <h2>Del despegue al color final. <span>Grabación, edición y montaje.</span></h2>
+          </div>
+        </div>
+        <p class="stage__scroll" data-scroll-hint aria-hidden="true">Scroll <span>↓</span></p>
+        <!-- Scroll feedback: an altimeter ruler that rolls and a route progress line -->
+        <div class="altimeter" aria-hidden="true">
+          <div class="altimeter__tape" data-alt-tape></div>
+          <i class="altimeter__mark"></i>
+        </div>
+        <ol class="route" aria-hidden="true">
+          <li data-route="0"><span>01</span> Despegue</li>
+          <li data-route="1"><span>02</span> Vuelos</li>
+          <li data-route="2"><span>03</span> Filmmaking</li>
+          <i class="route__fill" data-route-fill></i>
+        </ol>
+        <!-- Mist that rolls in at the end of the flight and carries into the showreel -->
+        <div class="stage__mist" aria-hidden="true"><i></i><i></i><i></i></div>
       </div>
     </section>
 
-    <div class="reel" aria-hidden="true"><div class="reel__track" data-reel></div></div>
+    <!-- Showreel: cinema bars close from 16:9 to 2.39:1 while scrolling -->
+    <section class="showreel" id="showreel" data-showreel data-frame-section>
+      <div class="showreel__sticky">
+        <video class="showreel__video" data-reel-video muted loop playsinline preload="metadata"></video>
+        <i class="showreel__bar showreel__bar--top" data-bar></i>
+        <i class="showreel__bar showreel__bar--bottom" data-bar></i>
+        <div class="showreel__hud" aria-hidden="true">
+          <span class="stage__tag stage__tag--tl"><i class="rec-dot"></i> SHOWREEL · <span data-reel-tc>00:00:00:00</span></span>
+          <span class="stage__tag stage__tag--tr">[ <b data-ratio>1.78</b> : 1 ]</span>
+        </div>
+        <div class="stage__mist showreel__mist" data-reel-mist aria-hidden="true"><i></i><i></i><i></i></div>
+        <h2 class="showreel__title" data-reel-title>Showreel</h2>
+      </div>
+    </section>
 
     <section class="section" id="vuelos" data-frame-section>
       <div class="head reveal">
@@ -186,5 +219,12 @@
   <script src="js/common.js"></script>
   <script src="js/film.js"></script>
   <script src="js/home.js"></script>
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    } }
+  </script>
+  <script type="module" src="js/drone3d.js"></script>
 </body>
 </html>

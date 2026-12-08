@@ -4,7 +4,10 @@
   - Video: "youtube" con el ID del video (lo que va después de v= en el link)
     o "video" con la ruta a un archivo local, ej: "assets/videos/orosi.mp4".
   - Portada: "portada": "assets/img/orosi.jpg". Vacío = portada genérica.
-  - Fotos y videos se muestran en blanco y negro automáticamente.
+  - Fotos extra de una iglesia: "fotos": ["assets/img/orosi-1.jpg", ...] (se ven en su vitrina).
+  - Maqueta de la vitrina (iglesia 3D): "maqueta": { tipo, color }. tipo: "colonial" (una torre),
+    "dos-torres", "cupula" o "ruinas"; color: color de los muros, ej. "#b3352a". Vacío = colonial blanca.
+  - En Volcanes, fotos y videos se muestran en blanco y negro automáticamente.
 */
 window.SITE = {
   nombre: "Allan Madriz",
@@ -113,49 +116,55 @@ window.SITE = {
       nombre: "Basílica de Nuestra Señora de los Ángeles",
       lugar: "Cartago",
       provincia: "Cartago",
+      maqueta: { tipo: "cupula", color: "#d9d6cf" },
       resumen: "Centro de la romería del 2 de agosto y hogar de La Negrita, patrona de Costa Rica.",
       texto: "Cada año miles de personas caminan hasta este templo. Desde el aire se aprecia su fachada blanca y la escala de la plaza que la rodea.",
-      youtube: "", video: "", portada: ""
+      youtube: "", video: "", portada: "", fotos: []
     },
     {
       nombre: "Iglesia de San José de Orosi",
       lugar: "Orosi, Paraíso",
       provincia: "Cartago",
+      maqueta: { tipo: "colonial", color: "#efe9dc" },
       resumen: "De la época colonial y todavía en uso, rodeada por el valle de Orosi.",
       texto: "Muros de adobe, techo de teja y un valle verde alrededor. Una de las iglesias más antiguas del país que sigue abierta.",
-      youtube: "", video: "", portada: ""
+      youtube: "", video: "", portada: "", fotos: []
     },
     {
       nombre: "Ruinas de Santiago Apóstol",
       lugar: "Cartago centro",
       provincia: "Cartago",
+      maqueta: { tipo: "ruinas", color: "#a39a8c" },
       resumen: "El templo que nunca se terminó; hoy un jardín entre muros de piedra.",
       texto: "Los terremotos marcaron su historia. Desde arriba se ve el contorno completo del templo y el jardín que ocupa su interior.",
-      youtube: "", video: "", portada: ""
+      youtube: "", video: "", portada: "", fotos: []
     },
     {
       nombre: "Iglesia de Nuestra Señora de las Mercedes",
       lugar: "Grecia",
       provincia: "Alajuela",
+      maqueta: { tipo: "dos-torres", color: "#a8322a" },
       resumen: "La famosa iglesia roja de metal, armada con láminas traídas de Europa.",
       texto: "Su color resalta entre los techos de Grecia. Una de las estructuras más curiosas del país.",
-      youtube: "", video: "", portada: ""
+      youtube: "", video: "", portada: "", fotos: []
     },
     {
       nombre: "Catedral Metropolitana",
       lugar: "San José centro",
       provincia: "San José",
+      maqueta: { tipo: "cupula", color: "#ece8de" },
       resumen: "Frente al Parque Central, la sede de la arquidiócesis de San José.",
       texto: "En medio del movimiento de la capital, su cúpula y columnas se ven distintas desde arriba.",
-      youtube: "", video: "", portada: ""
+      youtube: "", video: "", portada: "", fotos: []
     },
     {
       nombre: "Iglesia Colonial de San Blas",
       lugar: "Nicoya",
       provincia: "Guanacaste",
+      maqueta: { tipo: "colonial", color: "#f4f1ea" },
       resumen: "Templo colonial en el corazón de Nicoya, con muros blancos y techo de teja.",
       texto: "Sencilla y blanca, rodeada por el parque de Nicoya. Un pedazo de historia de la península.",
-      youtube: "", video: "", portada: ""
+      youtube: "", video: "", portada: "", fotos: []
     }
   ]
 };

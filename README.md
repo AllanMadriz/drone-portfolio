@@ -5,7 +5,7 @@ blanco y negro, grano, rayones, interferencia y cuenta regresiva de proyector.
 
 ## Estructura
 - `index.html` — inicio: identidad, rollos (proyectos), sobre mí, contacto.
-- `iglesias.html` — Rollo Nº 01, con estética gótica propia.
+- `iglesias.html` + `js/iglesias.js` — Vuelo Nº 01: iglesia 3D en un parque; adentro, una vitrina por templo.
 - `js/data.js` — **todo el contenido** (textos, redes, proyectos, iglesias).
 - `css/base.css` + `js/common.js` — lo compartido (grano, glitch, nav, footer).
 - `js/film.js` — dibujos de rollos y tiras de película para decorar.
@@ -19,7 +19,8 @@ Para verla de nuevo, abrí el sitio en una pestaña nueva.
 El contacto es solo por redes (`redes` en `js/data.js`); los botones "Sugerir" de los rollos abren la primera red.
 
 ## Agregar contenido
-- **Iglesia nueva:** copiá un bloque en `iglesias` dentro de `js/data.js`.
+- **Iglesia nueva:** copiá un bloque en `iglesias` dentro de `js/data.js`. Aparece sola como vitrina nueva;
+  `video`/`youtube`, `fotos` y `maqueta` (estilo de la miniatura) son opcionales.
 - **Video de YouTube:** `youtube: "ABC123"` (de `youtube.com/watch?v=ABC123`). La portada sale sola.
 - **Video propio:** `video: "assets/videos/archivo.mp4"`. **Portada propia:** `portada: "assets/img/archivo.jpg"`.
 - **Inicio (dron 3D):** `js/drone3d.js` dibuja el dron con three.js y lo mueve con el scroll. Para usar un modelo real, poné un `.glb` con licencia en `assets/3d/` y su ruta en `modelo3d` (`js/data.js`).
@@ -40,9 +41,9 @@ El showreel usa 5 s de cada clip a 1280×720, unidos con fundidos.
 ## Vuelos (proyectos)
 | Vuelo | Página | Estética | Datos en `data.js` |
 |---|---|---|---|
-| Nº 01 | `iglesias.html` | gótica contemporánea | `iglesias` |
+| Nº 01 | `iglesias.html` | cine limpio, iglesia 3D (three.js) | `iglesias` |
 | Nº 02 | `volcanes.html` | tropical volcánica | `volcanes` |
-`js/rollo.js` es el motor común: animación de apertura (el dron vuela una ruta sobre un mapa topográfico
+`js/rollo.js` es el motor de Volcanes (y de vuelos nuevos): animación de apertura (el dron vuela una ruta sobre un mapa topográfico
 y aterriza en el marcador del rollo; las coordenadas son `coords` en `window.ROLLO` y el color de las
 curvas de nivel es `--ri-tint` en el CSS de cada rollo), estadísticas,
 filtros, tarjetas y visor de video. Cada página solo define `window.ROLLO` y su decoración propia.

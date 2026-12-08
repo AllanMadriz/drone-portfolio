@@ -488,29 +488,9 @@
   .roll__film { left: 70px; }
 }
 
-/* ---------- CLEAN CINEMA THEME (home only) ----------
-   The home page runs light: the shared tokens are flipped here (page "black" becomes fog, "white"
-   becomes ink) and only the darkroom-style objects keep their own dark colours. */
-.home {
-  --fog: #e8e7e3;
-  --black: #e8e7e3;
-  --char: #dfded9;
-  --ink: #f3f2ee;
-  --white: #161615;
-  --gray-1: #2c2b28;
-  --gray-2: #85837e;
-  --gray-3: #63615c;
-  --paper: #f3f1ec;
-  --line-dark: rgba(22, 22, 21, 0.14);
-}
+/* ---------- CLEAN CINEMA THEME (home extras; the light tokens live in base.css .light) ---------- */
 /* The takeoff gate stays a dark flight screen */
 .home .takeoff { --black: #0c0c0b; --white: #f5f2ec; --gray-2: #6d6a64; --gray-3: #a8a49c; }
-/* Calmer film texture: faint grain, no scratches, vignette or interference band */
-.home .grain { opacity: 0.045; }
-.home .vignette, .home .scratches, .home .tracking { display: none; }
-.home.jolt main { animation: none; }
-.home .nav { background: rgba(232, 231, 227, 0.8); }
-.home .nav.is-scrolled { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08); }
 /* Thin, oversized headings */
 .home .head h2 {
   font-weight: 300; font-variation-settings: "wdth" 100;

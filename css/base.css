@@ -367,3 +367,24 @@ body.jolt main { animation: jolt 0.25s steps(3); }
   .reveal { opacity: 1; transform: none; }
   .tracking, .ri { display: none; }
 }
+
+/* ---------- CLEAN CINEMA THEME (body.light: home, iglesias) ----------
+   Shared tokens flipped: page "black" becomes fog, "white" becomes ink. Kept last so it wins ties. */
+.light {
+  --fog: #e8e7e3;
+  --black: #e8e7e3;
+  --char: #dfded9;
+  --ink: #f3f2ee;
+  --white: #161615;
+  --gray-1: #2c2b28;
+  --gray-2: #85837e;
+  --gray-3: #63615c;
+  --paper: #f3f1ec;
+  --line-dark: rgba(22, 22, 21, 0.14);
+}
+/* Calmer film texture: faint grain, no scratches, vignette or interference band */
+.light .grain { opacity: 0.045; }
+.light .vignette, .light .scratches, .light .tracking { display: none; }
+.light.jolt main { animation: none; }
+.light .nav { background: rgba(232, 231, 227, 0.8); }
+.light .nav.is-scrolled { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08); }

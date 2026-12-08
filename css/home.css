@@ -166,11 +166,23 @@
   position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%;
   opacity: 0; pointer-events: none;
 }
+.stage__step:first-child { opacity: 1; }
 /* Mouse wheels scroll in jumps, so they get a short ease; touch stays locked to the finger */
 @media (hover: hover) and (pointer: fine) {
   .stage__step { transition: opacity 0.12s linear, transform 0.12s linear; }
 }
-.stage__step:first-child { opacity: 1; }
+/* Touch: two clear states; the old phrase leaves first, then the new one settles in */
+@media (hover: none), (pointer: coarse) {
+  .stage__step, .stage__step:first-child {
+    opacity: 0; transform: translateY(36px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  .stage__step.is-past { transform: translateY(-36px); }
+  .stage__step.is-on {
+    opacity: 1; transform: none; pointer-events: auto;
+    transition: opacity 0.45s ease 0.2s, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s;
+  }
+}
 .stage__step .eyebrow { margin-bottom: 10px; }
 .stage__step h1, .stage__step h2 {
   font-weight: 300; font-variation-settings: "wdth" 100;

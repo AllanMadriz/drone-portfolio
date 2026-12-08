@@ -113,11 +113,19 @@
     const r = el.getBoundingClientRect();
     return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
   };
+  const touch = matchMedia("(hover: none), (pointer: coarse)").matches;
   const onScroll = () => {
     // Stage: everything here is tied to scroll so it reads as movement, not a frozen screen
     const p = sectionProgress(stage);
+    const idx = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
+    // Touch scrolling runs off the main thread, so scroll-linked text trails the finger behind the
+    // WebGL frame; on touch each phrase just switches state and animates on its own
+    if (touch) steps.forEach((s, i) => {
+      s.classList.toggle("is-on", i === idx);
+      s.classList.toggle("is-past", i < idx);
+    });
     // Each phrase rides up through its third of the track: enters from below, holds, leaves upward
-    steps.forEach((s, i) => {
+    else steps.forEach((s, i) => {
       // Each phrase is centred in the middle of its third and hands over at ⅓ and ⅔,
       // the same moments the drone's callouts switch (drone3d.js)
       let t = p * 3 - i;                  // 0.5 = centred / fully shown
@@ -136,7 +144,6 @@
     stageWord.style.transform = `translateX(${(-p * 38).toFixed(2)}vw)`;
     altTape.style.backgroundPositionY = `${(p * 1200).toFixed(1)}px`;
     routeFill.style.transform = `scaleX(${p.toFixed(3)})`;
-    const idx = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
     routeItems.forEach((li, i) => li.classList.toggle("is-on", i <= idx));
     scrollHint.style.opacity = Math.max(0, 1 - p * 12);
     stageAlt.textContent = Math.round(p * 120);

@@ -460,7 +460,11 @@ function build() {
     // to keep both hands (~5 units across) in frame
     camera.fov = camera.aspect < 1 ? 48 : 36;
     const halfW = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
-    const fit = Math.max(1, 2.6 / halfW / 8.46); // 8.46 = camera distance at fit 1
+    // 8.46 = camera distance at fit 1. Wide screens keep both hands in frame; tall (phone) screens
+    // frame the remote itself edge to edge so the gallery is big enough to read and tap
+    const portrait = camera.aspect < 1;
+    const fit = portrait ? 1.6 / halfW / 8.46 : Math.max(1, 2.6 / halfW / 8.46);
+    aimAt.set(0, portrait ? -0.15 : -0.45, portrait ? -0.4 : -2.2);
     camHome.set(0, 4.1 * fit, 7.4 * fit);
     camera.position.copy(camHome);
     camera.lookAt(aimAt);

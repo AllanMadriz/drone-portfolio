@@ -90,29 +90,6 @@
 /* ---------- Labels over the display cases ---------- */
 .chapel__labels { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; visibility: hidden; }
 .chapel__labels.is-on { opacity: 1; visibility: visible; }
-.vlabel {
-  position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer;
-  display: flex; align-items: center; gap: 8px; white-space: nowrap;
-  padding: 7px 11px 7px 8px; border-radius: 999px; border: 1px solid rgba(22, 22, 21, 0.12);
-  background: rgba(243, 242, 238, 0.88); backdrop-filter: blur(6px); color: var(--white);
-  font: 500 11px var(--mono); letter-spacing: 0.1em; text-transform: uppercase;
-  transition: opacity 0.35s, background 0.2s, color 0.2s, border-color 0.2s;
-}
-.vlabel b {
-  display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 999px;
-  background: var(--white); color: var(--black); font-weight: 600; letter-spacing: 0.04em;
-}
-.vlabel em { display: none; font-style: normal; text-transform: none; letter-spacing: 0; font-family: var(--display); font-size: 13px; }
-.vlabel::after { /* little stem down to the case */
-  content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 14px; background: rgba(22, 22, 21, 0.35);
-}
-.vlabel.is-hot { background: var(--white); color: var(--black); border-color: var(--white); }
-.vlabel.is-hot b { background: var(--safelight); color: #fff; }
-@media (hover: hover) {
-  .vlabel.is-hot span { display: none; }
-  .vlabel.is-hot em { display: inline; }
-}
-.vlabel.is-hidden { opacity: 0; pointer-events: none; }
 
 /* ---------- Loader ---------- */
 .chapel__loader {
@@ -127,87 +104,6 @@
 /* No WebGL: plain cover with the copy */
 .chapel.no-3d { background: linear-gradient(180deg, #d5dee2, #e4e3dc); }
 
-/* ---------- Display case panel ---------- */
-.case {
-  position: fixed; z-index: 60; top: 76px; right: 16px; bottom: 16px;
-  width: min(430px, calc(100vw - 32px));
-  display: flex; flex-direction: column;
-  background: rgba(243, 242, 238, 0.93); backdrop-filter: blur(14px);
-  border: 1px solid rgba(22, 22, 21, 0.1); border-radius: 18px;
-  box-shadow: 0 24px 60px rgba(22, 22, 21, 0.18);
-  transform: translateX(calc(100% + 40px)); opacity: 0;
-  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.5s;
-}
-.case.is-open { transform: none; opacity: 1; }
-.case__bar {
-  display: flex; align-items: center; gap: 12px; padding: 14px 14px 12px 20px;
-  border-bottom: 1px solid rgba(22, 22, 21, 0.08);
-  font: 500 11px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--gray-1);
-}
-.case__count { margin-left: auto; color: var(--gray-2); }
-.case__close {
-  width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
-  border: 1px solid rgba(22, 22, 21, 0.15); background: transparent; color: var(--white); font-size: 13px;
-  transition: background 0.2s, color 0.2s;
-}
-.case__close:hover { background: var(--white); color: var(--black); }
-.case__scroll { flex: 1; overflow-y: auto; padding: 20px 20px 8px; overscroll-behavior: contain; }
-.case h2 {
-  margin: 8px 0 0; font-weight: 400; font-variation-settings: "wdth" 100;
-  font-size: clamp(26px, 2.4vw, 32px); line-height: 1.05; letter-spacing: -0.03em;
-}
-.case__lead { margin: 12px 0 18px; color: var(--gray-1); line-height: 1.5; }
-.case__media {
-  position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #161615;
-}
-.case__media iframe, .case__media video, .case__media img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
-.case__soon {
-  position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px;
-  color: #a8a49c; font: 500 11px var(--mono); letter-spacing: 0.16em; text-transform: uppercase;
-  background:
-    linear-gradient(#f5f2ec, #f5f2ec) 12px 12px / 16px 1px no-repeat, linear-gradient(#f5f2ec, #f5f2ec) 12px 12px / 1px 16px no-repeat,
-    linear-gradient(#f5f2ec, #f5f2ec) right 12px bottom 12px / 16px 1px no-repeat, linear-gradient(#f5f2ec, #f5f2ec) right 12px bottom 12px / 1px 16px no-repeat,
-    radial-gradient(circle at 50% 40%, #2a2926, #161615);
-}
-.case__soon b { color: #f5f2ec; font-family: var(--display); font-weight: 300; font-size: 22px; letter-spacing: -0.02em; text-transform: none; }
-.case__text { margin: 18px 0 0; color: var(--gray-1); line-height: 1.6; }
-.case__fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 16px; }
-.case__fotos:empty { display: none; }
-.case__fotos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; display: block; }
-.case__nav { display: flex; justify-content: space-between; gap: 10px; padding: 12px 14px 14px; border-top: 1px solid rgba(22, 22, 21, 0.08); }
-.case__nav button {
-  flex: 1; padding: 11px 12px; border-radius: 999px; cursor: pointer;
-  border: 1px solid rgba(22, 22, 21, 0.15); background: transparent; color: var(--white);
-  font: 500 11px var(--mono); letter-spacing: 0.14em; text-transform: uppercase;
-  transition: background 0.2s, color 0.2s;
-}
-.case__nav button:hover:not(:disabled) { background: var(--white); color: var(--black); }
-.case__nav button:disabled { opacity: 0.35; cursor: default; }
-
-/* ---------- Index ---------- */
-.index__head h2 {
-  margin: 10px 0 0; font-weight: 300; font-variation-settings: "wdth" 100;
-  font-size: clamp(48px, 8vw, 120px); line-height: 0.95; letter-spacing: -0.045em;
-}
-.index__lead { max-width: 46ch; margin: 18px 0 0; color: var(--gray-1); line-height: 1.5; }
-.index__list { list-style: none; padding: 0; margin: clamp(40px, 6vw, 70px) auto 0; border-top: 1px solid var(--line-dark); }
-.index__list li { border-bottom: 1px solid var(--line-dark); }
-.index__list button {
-  width: 100%; display: grid; grid-template-columns: 64px minmax(0, 1.1fr) minmax(0, 1fr) auto; align-items: baseline; gap: 18px;
-  padding: 24px 6px; background: none; border: 0; cursor: pointer; text-align: left; color: var(--white); font: inherit;
-  transition: background 0.25s, padding 0.25s;
-}
-.index__list button:hover { background: rgba(22, 22, 21, 0.04); padding-left: 14px; }
-.index__no { font: 500 13px var(--mono); letter-spacing: 0.1em; color: var(--safelight); }
-.index__name { font-size: clamp(20px, 2vw, 26px); letter-spacing: -0.02em; line-height: 1.15; }
-.index__name small { display: block; margin-top: 6px; font: 500 11px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gray-2); }
-.index__sum { color: var(--gray-1); line-height: 1.5; font-size: 15px; }
-.index__go { font: 500 11px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gray-3); white-space: nowrap; }
-.index__list button:hover .index__go { color: var(--white); }
-.index__suggest { margin-top: clamp(60px, 8vw, 100px); text-align: center; }
-.index__suggest h3 { margin: 0; font-weight: 400; font-size: clamp(24px, 3vw, 36px); letter-spacing: -0.03em; }
-.index__suggest p { color: var(--gray-1); margin: 10px 0 24px; }
-
 /* ---------- Small screens ---------- */
 @media (max-width: 720px) {
   .chapel__hud { inset: 64px 10px 10px; }
@@ -216,24 +112,9 @@
   .chapel__intro { left: var(--gutter); right: var(--gutter); bottom: 44px; }
   .chapel__lead { font-size: 15px; }
   .chapel__hint { top: 92px; white-space: nowrap; }
-  /* Narrow screens: the number alone keeps labels inside the frame; the name is in the panel */
-  .vlabel { padding: 4px; }
-  .vlabel span { display: none; }
-  .vlabel b { min-width: 30px; height: 30px; }
   .chapel__exit { bottom: 24px; left: var(--gutter); }
   .chapel__state { bottom: 32px; right: var(--gutter); font-size: 10px; }
   .chapel[data-state="ext"] .chapel__state { display: none; }
-  /* Panel becomes a bottom sheet; the case stays visible above it */
-  .case {
-    top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 62svh;
-    border-radius: 18px 18px 0 0; border-bottom: 0;
-    transform: translateY(105%);
-  }
-  .case.is-open { transform: none; }
-  .case__scroll { padding: 16px 18px 6px; }
-  .index__list button { grid-template-columns: 40px 1fr; gap: 6px 12px; padding: 20px 4px; }
-  .index__sum { grid-column: 2; font-size: 14px; }
-  .index__go { grid-column: 2; }
 }
 @media (prefers-reduced-motion: reduce) {
   .case, .chapel__intro, .chapel__inside, .chapel__labels { transition: none; }

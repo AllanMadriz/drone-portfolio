@@ -235,7 +235,6 @@
 .route::before { background: var(--line-dark); }
 .route__fill { background: var(--white); transform: scaleX(0); transform-origin: left; transition: transform 0.12s linear; }
 
-/* ---------- SHOWREEL: letterbox closes to cinemascope while scrolling ---------- */
 /* Photo prints still used in Vuelos, Sobre mí and Contacto */
 .print {
   margin: 0;
@@ -568,7 +567,7 @@
   content: ""; position: absolute; z-index: -1; inset: -60px -120px -60px -60px;
   background: radial-gradient(closest-side, #e8e7e3 55%, rgba(232, 231, 227, 0.7) 75%, transparent);
 }
-@media (max-width: 700px) { .rc { height: 80svh; } .has-rc #vuelos { padding-top: 220px; } .has-rc #vuelos .head { top: 80px; } }
+@media (max-width: 700px) { .rc { height: 72svh; } .has-rc #vuelos { padding-top: 220px; } .has-rc #vuelos .head { top: 80px; } }
 /* Vuelos rises over the end of the flight instead of waiting for the cloud screen to scroll away */
 #vuelos { z-index: 1; margin-top: -55svh; background: linear-gradient(transparent, #e8e7e3 45svh); }
 /* Tells visitors the photos on the remote's screen are buttons; leaves after the first one is used */

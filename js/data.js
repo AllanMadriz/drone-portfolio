@@ -7,7 +7,7 @@
   - Fotos extra de una iglesia: "fotos": ["assets/img/orosi-1.jpg", ...] (se ven en su vitrina).
   - Maqueta de la vitrina (iglesia 3D): "maqueta": { tipo, color }. tipo: "colonial" (una torre),
     "dos-torres", "cupula" o "ruinas"; color: color de los muros, ej. "#b3352a". Vacío = colonial blanca.
-  - En Volcanes, fotos y videos se muestran en blanco y negro automáticamente.
+  - En Naturaleza, fotos y videos se muestran en blanco y negro automáticamente.
 */
 window.SITE = {
   nombre: "Allan Madriz",
@@ -72,10 +72,10 @@ window.SITE = {
       portada: "assets/img/vuelos/iglesias.jpg"
     },
     {
-      titulo: "Volcanes",
+      titulo: "Naturaleza",
       estado: "Preparando despegue",
-      descripcion: "Cráteres, lagunas ácidas y la selva que crece en sus faldas.",
-      pagina: "volcanes.html",
+      descripcion: "Volcanes, playas, bosque y montaña: una ruta en carro por la Costa Rica salvaje.",
+      pagina: "naturaleza.html",
       clave: "volcanes",
       portada: "assets/img/vuelos/volcanes.jpg"
     },
@@ -86,29 +86,32 @@ window.SITE = {
     }
   ],
 
-  // Vuelo Volcanes. Alturas aproximadas: verificalas antes de publicar.
+  // Vuelo Naturaleza: la ruta 3D lleva a tres destinos, cada uno con su lista. Vacía = "Próximamente".
+  // Cada lugar puede tener varios videos: videos: [{ titulo: "Cráter al amanecer", youtube: "ID" },
+  //                                              { titulo: "Laguna", video: "assets/videos/poas.mp4" }]
+  // Volcanes: cada uno es un cerro en el mirador 3D, de izquierda a derecha en este orden.
+  //   forma: "cono" (como el Arenal), "ancho", "crater" (cráter grande) o "cordillera" (varias cimas).
+  //   humo: true = echa fumarola. Alturas aproximadas: verificalas antes de publicar.
   volcanes: [
-    { nombre: "Volcán Irazú", lugar: "Parque Nacional Irazú", provincia: "Cartago", altura: "3432 m",
-      resumen: "El más alto del país; en días despejados se dice que se ven ambos océanos.",
-      texto: "Cráteres grises, paisaje lunar y nubes que pasan por debajo. Un vuelo sobre el techo de Costa Rica.",
-      youtube: "", video: "", portada: "" },
-    { nombre: "Volcán Poás", lugar: "Parque Nacional Poás", provincia: "Alajuela", altura: "2708 m",
-      resumen: "Un cráter enorme con una laguna ácida que cambia de color.",
-      texto: "Fumarolas, azufre y una laguna que va del turquesa al gris. El cráter visto completo desde arriba.",
-      youtube: "", video: "", portada: "" },
-    { nombre: "Volcán Arenal", lugar: "La Fortuna", provincia: "Alajuela", altura: "1670 m",
-      resumen: "Su cono casi perfecto domina la llanura y el lago.",
-      texto: "Selva en las faldas, el lago a un lado y el cono que se asoma entre nubes.",
-      youtube: "", video: "", portada: "" },
-    { nombre: "Volcán Turrialba", lugar: "Parque Nacional Turrialba", provincia: "Cartago", altura: "3340 m",
-      resumen: "El que despertó en la última década con columnas de ceniza.",
-      texto: "Ceniza sobre los potreros y un cráter que sigue respirando.",
-      youtube: "", video: "", portada: "" },
     { nombre: "Rincón de la Vieja", lugar: "Parque Nacional Rincón de la Vieja", provincia: "Guanacaste", altura: "1916 m",
-      resumen: "Fumarolas, pailas de barro hirviendo y bosque seco a sus pies.",
-      texto: "Un volcán de muchos cráteres rodeado de bosque, aguas termales y barro que burbujea.",
-      youtube: "", video: "", portada: "" }
+      forma: "cordillera", humo: true, resumen: "Fumarolas, pailas de barro y bosque seco a sus pies.", texto: "", videos: [] },
+    { nombre: "Miravalles", lugar: "Bagaces", provincia: "Guanacaste", altura: "2028 m",
+      forma: "ancho", resumen: "El más alto de Guanacaste, rodeado de aguas termales.", texto: "", videos: [] },
+    { nombre: "Tenorio", lugar: "Parque Nacional Volcán Tenorio", provincia: "Guanacaste", altura: "1916 m",
+      forma: "ancho", resumen: "Bosque nuboso y el agua celeste del río que nace en sus faldas.", texto: "", videos: [] },
+    { nombre: "Arenal", lugar: "La Fortuna", provincia: "Alajuela", altura: "1670 m",
+      forma: "cono", resumen: "Su cono casi perfecto domina la llanura y el lago.", texto: "", videos: [] },
+    { nombre: "Poás", lugar: "Parque Nacional Volcán Poás", provincia: "Alajuela", altura: "2708 m",
+      forma: "crater", humo: true, resumen: "Un cráter enorme con una laguna ácida que cambia de color.", texto: "", videos: [] },
+    { nombre: "Barva", lugar: "Parque Nacional Braulio Carrillo", provincia: "Heredia", altura: "2906 m",
+      forma: "ancho", resumen: "Lagunas escondidas entre bosque nuboso.", texto: "", videos: [] },
+    { nombre: "Irazú", lugar: "Parque Nacional Volcán Irazú", provincia: "Cartago", altura: "3432 m",
+      forma: "crater", resumen: "El más alto del país, con cráteres grises sobre las nubes.", texto: "", videos: [] },
+    { nombre: "Turrialba", lugar: "Parque Nacional Volcán Turrialba", provincia: "Cartago", altura: "3340 m",
+      forma: "ancho", humo: true, resumen: "Despertó en la última década con columnas de ceniza.", texto: "", videos: [] }
   ],
+  playas: [],
+  bosque: [],
 
   // Textos de ejemplo: revisalos y reemplazalos con tu propia investigación.
   iglesias: [

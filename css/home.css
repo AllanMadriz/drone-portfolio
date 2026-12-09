@@ -547,3 +547,10 @@
   background: linear-gradient(to bottom, #080807 0%, rgba(18, 22, 26, 0.94) 38%, rgba(46, 52, 58, 0.7) 72%, rgba(70, 76, 82, 0.4) 100%);
 }
 .showreel__title { z-index: 4; }
+
+/* Data credits for the real terrain in the hero, under the footer */
+.credits {
+  margin: 0; padding: 0 var(--gutter) 22px; background: var(--black); color: var(--gray-2);
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; line-height: 1.6; opacity: 0.7;
+}
+.credits a { color: inherit; }

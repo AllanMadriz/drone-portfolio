@@ -388,3 +388,17 @@ body.jolt main { animation: jolt 0.25s steps(3); }
 .light.jolt main { animation: none; }
 .light .nav { background: rgba(232, 231, 227, 0.8); }
 .light .nav.is-scrolled { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08); }
+
+/* Flight pages: way back to the remote in Vuelos */
+.back-vuelos {
+  position: fixed; z-index: 70; left: 50%; translate: -50% 0; bottom: clamp(16px, 4vh, 32px);
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 16px; border-radius: 999px;
+  background: rgba(20, 20, 19, 0.82); color: #f5f2ec; border: 1px solid rgba(245, 242, 236, 0.18);
+  backdrop-filter: blur(6px);
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none;
+  transition: background 0.2s, translate 0.2s;
+}
+.back-vuelos:hover { background: rgba(179, 53, 42, 0.92); }
+/* Phones: the hero's own buttons sit at the bottom, so the way back moves up under the nav */
+@media (max-width: 700px) { .back-vuelos { top: 104px; bottom: auto; left: auto; right: var(--gutter); translate: none; padding: 8px 12px; font-size: 10px; } }

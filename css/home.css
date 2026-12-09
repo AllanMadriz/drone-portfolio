@@ -98,7 +98,7 @@
 }
 
 /* ---------- HERO STAGE: 3D drone pinned while the page scrolls past it ---------- */
-.stage { position: relative; height: 320vh; }
+.stage { position: relative; z-index: 0; height: 320vh; } /* own stacking context, so Vuelos can slide over it */
 .stage__sticky {
   position: sticky; top: 0; height: 100svh; overflow: hidden;
   background: radial-gradient(ellipse 70% 60% at 50% 45%, #fbfbf9 0%, var(--fog) 62%, #d9d8d3 100%);
@@ -138,11 +138,11 @@
 .callout--down .callout__in b { width: 1px; height: var(--len, 40px); transform-origin: top; transform: scaleY(0); }
 .callout--down.is-on .callout__in b { transform: scaleY(1); }
 .callout--down .callout__in span { translate: var(--dx, 0) 0; }
-.stage__hud, .showreel__hud {
+.stage__hud {
   position: absolute; inset: 84px var(--gutter) 28px; z-index: 2; pointer-events: none;
   font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--gray-2);
 }
-.stage__hud > *, .showreel__hud > * { position: absolute; }
+.stage__hud > * { position: absolute; }
 .vf__c { width: 30px; height: 30px; border: 0 solid currentColor; opacity: 0.6; }
 .vf__c--tl { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
 .vf__c--tr { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
@@ -236,21 +236,6 @@
 .route__fill { background: var(--white); transform: scaleX(0); transform-origin: left; transition: transform 0.12s linear; }
 
 /* ---------- SHOWREEL: letterbox closes to cinemascope while scrolling ---------- */
-.showreel { position: relative; height: 260vh; }
-.showreel__sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #080807; }
-.showreel__video { width: 100%; height: 100%; object-fit: cover; }
-.showreel__bar { position: absolute; left: 0; right: 0; z-index: 1; height: 0; background: #080807; }
-.showreel__bar--top { top: 0; }
-.showreel__bar--bottom { bottom: 0; }
-.showreel__hud { color: rgba(245, 242, 236, 0.75); }
-.showreel__hud b { color: #f5f2ec; font-weight: 500; }
-.showreel__title {
-  position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 2; margin: 0;
-  font-size: clamp(60px, 13vw, 200px); font-weight: 300; letter-spacing: -0.04em; color: #f5f2ec;
-  text-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
-  pointer-events: none;
-}
-
 /* Photo prints still used in Vuelos, Sobre mí and Contacto */
 .print {
   margin: 0;
@@ -525,15 +510,16 @@
   color: #f1efe9;
 }
 .callout__in span { background: var(--callout-bg); }
-/* Mist: rolls in over the last stretch of the flight (--mist) and the showreel opens inside it */
+/* Cloud bank: the flight ends inside a pale cloud the same tone as Vuelos, so the desk scene
+   opens out of it with no dark band in between */
 .stage__mist {
   position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden;
   opacity: var(--mist, 0);
-  background: linear-gradient(to top, #080807 0%, rgba(18, 22, 26, 0.94) 42%, rgba(46, 52, 58, 0.7) 74%, rgba(70, 76, 82, 0.45) 100%);
+  background: linear-gradient(to top, #e8e7e3 0%, rgba(232, 231, 227, 0.96) 45%, rgba(232, 231, 227, 0.82) 75%, rgba(232, 231, 227, 0.7) 100%);
 }
 .stage__mist i {
   position: absolute; width: 90vmax; height: 40vmax; border-radius: 50%;
-  background: radial-gradient(rgba(170, 176, 182, 0.35), transparent 65%);
+  background: radial-gradient(rgba(255, 255, 255, 0.7), transparent 65%);
   filter: blur(30px);
   animation: mist-drift 14s ease-in-out infinite alternate;
 }
@@ -541,16 +527,62 @@
 .stage__mist i:nth-child(2) { right: -35vmax; top: 35%; animation-duration: 18s; animation-direction: alternate-reverse; }
 .stage__mist i:nth-child(3) { left: 10%; bottom: -20vmax; animation-duration: 22s; }
 @keyframes mist-drift { to { transform: translateX(18vmax); } }
-.showreel__mist {
-  z-index: 3; opacity: 1;
-  /* Mirror of the hero mist: solid at the top where it meets the hero's dark base */
-  background: linear-gradient(to bottom, #080807 0%, rgba(18, 22, 26, 0.94) 38%, rgba(46, 52, 58, 0.7) 72%, rgba(70, 76, 82, 0.4) 100%);
-}
-.showreel__title { z-index: 4; }
-
 /* Data credits for the real terrain in the hero, under the footer */
 .credits {
   margin: 0; padding: 0 var(--gutter) 22px; background: var(--black); color: var(--gray-2);
   font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; line-height: 1.6; opacity: 0.7;
 }
 .credits a { color: inherit; }
+
+/* ---------- RC CONTROLLER (Vuelos) ---------- */
+/* Full-bleed desk scene; its edges dissolve into the page */
+.rc { position: relative; z-index: 1; height: 100svh; min-height: 520px; max-width: none; margin: 0; }
+/* With the remote up, Vuelos is one full screen: the desk scene, with the heading laid over its top */
+.has-rc #vuelos { padding: 0; }
+.has-rc #vuelos .head {
+  position: absolute; z-index: 2; top: clamp(84px, 12vh, 130px); left: var(--gutter);
+  max-width: 400px; margin: 0; pointer-events: none;
+}
+.has-rc #vuelos .head h2 { font-size: clamp(44px, 6vw, 92px); }
+.has-rc #vuelos .head p:last-child { font-size: 14px; margin-top: 10px; }
+.has-rc .print--rolls { display: none; }
+.rc__canvas {
+  display: block; width: 100%; height: 100%; touch-action: pan-y;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 86%, transparent), linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 86%, transparent), linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  mask-composite: intersect;
+}
+.rc { display: none; }
+.has-rc .rc { display: block; }
+/* The plain list stays for screen readers and keyboards once the controller is up */
+.has-rc .rolls { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rc-dive { position: fixed; z-index: 1000; overflow: hidden; pointer-events: none; opacity: 0; background: #000; }
+.rc-dive img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rc-dive.is-on { opacity: 1; }
+.rc-dive.is-open { transition: left 0.75s cubic-bezier(.7, 0, .2, 1), top 0.75s cubic-bezier(.7, 0, .2, 1), width 0.75s cubic-bezier(.7, 0, .2, 1), height 0.75s cubic-bezier(.7, 0, .2, 1), border-radius 0.75s; }
+.rc-dive.is-open img { transform: scale(1.1); transition: transform 1s cubic-bezier(.5, 0, .2, 1); }
+
+/* Soft fog behind the heading so it stays readable over the desk */
+.has-rc #vuelos .head::before {
+  content: ""; position: absolute; z-index: -1; inset: -60px -120px -60px -60px;
+  background: radial-gradient(closest-side, #e8e7e3 55%, rgba(232, 231, 227, 0.7) 75%, transparent);
+}
+@media (max-width: 700px) { .rc { height: 80svh; } .has-rc #vuelos { padding-top: 220px; } .has-rc #vuelos .head { top: 80px; } }
+/* Vuelos rises over the end of the flight instead of waiting for the cloud screen to scroll away */
+#vuelos { z-index: 1; margin-top: -55svh; background: linear-gradient(transparent, #e8e7e3 45svh); }
+/* Tells visitors the photos on the remote's screen are buttons; leaves after the first one is used */
+.rc__hint {
+  position: absolute; z-index: 2; left: 50%; top: 50%; translate: -50% calc(-100% - 2px); margin: 0; /* left/top set in rc3d.js */
+  display: flex; align-items: center; gap: 10px; white-space: nowrap;
+  padding: 10px 18px 10px 14px; border-radius: 999px;
+  background: rgba(20, 20, 19, 0.82); color: #f5f2ec; backdrop-filter: blur(6px);
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+  opacity: 0; pointer-events: none; transition: opacity 0.5s, translate 0.5s;
+}
+.rc__hint.is-on { opacity: 1; translate: -50% calc(-100% - 14px); }
+.rc__hint.is-off { opacity: 0; translate: -50% calc(-100% - 2px); }
+.rc__hint svg { flex: none; animation: rc-tap 1.6s ease-in-out infinite; }
+@keyframes rc-tap { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-4px); } 55% { transform: translateY(1px) scale(0.92); } }
+@media (prefers-reduced-motion: reduce) { .rc__hint svg { animation: none; } }
+@media (max-width: 700px) { .rc__hint { font-size: 10px; letter-spacing: 0.04em; white-space: normal; width: max-content; max-width: 86vw; } }

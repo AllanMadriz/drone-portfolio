@@ -98,17 +98,6 @@
   const routeItems = $$("[data-route]");
   const scrollHint = $("[data-scroll-hint]");
   const stageTc = $("[data-tc]");
-  const reelSec = $("[data-showreel]");
-  const reelVideo = $("[data-reel-video]");
-  const bars = $$("[data-bar]");
-  const ratioEl = $("[data-ratio]");
-  const reelTitle = $("[data-reel-title]");
-  const reelMist = $("[data-reel-mist]");
-  const reelTc = $("[data-reel-tc]");
-  if (S.showreel) {
-    reelVideo.src = S.showreel.src;
-    reelVideo.poster = S.showreel.poster || "";
-  }
   const sectionProgress = (el) => {
     const r = el.getBoundingClientRect();
     return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
@@ -147,20 +136,6 @@
     routeItems.forEach((li, i) => li.classList.toggle("is-on", i <= idx));
     scrollHint.style.opacity = Math.max(0, 1 - p * 12);
     stageAlt.textContent = Math.round(p * 120);
-    // Showreel: letterbox closes from 16:9 to 2.39:1 (cinemascope). On a phone held upright those
-    // ratios leave a thin strip, so there it starts full screen and closes to a 4:5 frame instead.
-    const q = sectionProgress(reelSec);
-    const w = innerWidth, h = innerHeight;
-    const portrait = h > w * 1.2;
-    const startH = portrait ? h : Math.min(h, w / 1.78);
-    const endH = portrait ? Math.min(h, w * 1.25) : Math.min(h, w / 2.39);
-    const frameH = startH + (endH - startH) * Math.min(1, q * 1.6);
-    const bar = Math.max(0, (h - frameH) / 2);
-    bars.forEach((b) => (b.style.height = `${bar}px`));
-    ratioEl.textContent = (w / frameH).toFixed(2);
-    reelTitle.style.opacity = Math.max(0, 1 - q * 4);
-    // The mist the flight ended in clears as the showreel scrolls in
-    reelMist.style.opacity = Math.max(0, 1 - q * 4.5).toFixed(3);
   };
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", onScroll);
@@ -168,12 +143,7 @@
   const t0 = performance.now();
   setInterval(() => {
     stageTc.textContent = timecode((performance.now() - t0) / 1000);
-    reelTc.textContent = timecode(reelVideo.currentTime || 0);
   }, 1000 / 24);
-  new IntersectionObserver(([en]) => {
-    if (en.isIntersecting) reelVideo.play().catch(() => {}); else reelVideo.pause();
-  }, { threshold: 0.25 }).observe(reelSec);
-
   // Projector: pick a reel, it plays on the screen while the section is in view
   const P = S.proyeccion || [];
   const screen = $("[data-screen]");

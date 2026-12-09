@@ -805,7 +805,7 @@ if (canvas && stage) {
     lampMat.opacity = n;
     stage.style.setProperty("--night", n.toFixed(3));
     stage.classList.toggle("is-night", n > 0.5);
-    // Closing mist that hands over to the showreel (see .stage__mist)
+    // Closing cloud bank that hands over to Vuelos (see .stage__mist)
     stage.style.setProperty("--mist", seg(target, 0.86, 1).toFixed(3));
     // Gentle swell on the sea
     if (!reduced) {

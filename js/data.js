@@ -13,8 +13,6 @@ window.SITE = {
   nombre: "Allan Madriz",
   rollo: "AM 400", // el "rollo" de la marca: aparece en bordes de película y etiquetas
 
-  // Showreel del inicio (barras de cine). Armado con los clips de "proyeccion".
-  showreel: { src: "assets/videos/showreel.mp4", poster: "assets/videos/showreel.jpg" },
   // Dron 3D del inicio: vacío = dron modelado en código. Con un .glb propio, ej: "assets/3d/dron.glb"
   modelo3d: "",
   // Suelo que se ve bajo el dron en la pantalla de despegue
@@ -70,14 +68,16 @@ window.SITE = {
       estado: "En vuelo",
       descripcion: "Un recorrido aéreo por los templos de las siete provincias: arquitectura, pueblo e historia.",
       pagina: "iglesias.html",
-      clave: "iglesias"
+      clave: "iglesias",
+      portada: "assets/img/vuelos/iglesias.jpg"
     },
     {
       titulo: "Volcanes",
       estado: "Preparando despegue",
       descripcion: "Cráteres, lagunas ácidas y la selva que crece en sus faldas.",
       pagina: "volcanes.html",
-      clave: "volcanes"
+      clave: "volcanes",
+      portada: "assets/img/vuelos/volcanes.jpg"
     },
     {
       titulo: "Sin título",

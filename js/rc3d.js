@@ -137,8 +137,10 @@ const hitTile = (x, y) => {
 let api = null;
 const start = async () => {
   await document.fonts.ready;
-  try { api = build(); } catch (err) { console.warn("Control 3D desactivado:", err); return; }
+  // Shown before building: its visibility observers must see the box laid out, or a page opened
+  // straight at #vuelos never learns the scene is on screen and never draws it
   document.documentElement.classList.add("has-rc");
+  try { api = build(); } catch (err) { console.warn("Control 3D desactivado:", err); document.documentElement.classList.remove("has-rc"); }
 };
 new IntersectionObserver((es, io) => {
   if (es.some((e) => e.isIntersecting)) { io.disconnect(); start(); }
@@ -654,19 +656,20 @@ function build() {
   };
 
   // ---------- Loop ----------
-  let visible = false, last = performance.now(), time = 0, loaded = false;
-  ready.then(() => { loaded = true; if (reduced) { applyBuild(9); hintEl.classList.add("is-on"); } });
-  new IntersectionObserver((es) => {
-    visible = es[0].isIntersecting;
-    if (es[0].intersectionRatio > 0.35 && buildT < 0 && !reduced) buildT = 0;
-  }, { threshold: [0, 0.35] }).observe(box);
+  let last = performance.now(), time = 0, loaded = false;
+  // Applied again once the models are in, so the hands also wait off-screen for the build-up
+  ready.then(() => { loaded = true; applyBuild(reduced ? 9 : Math.max(0, buildT)); if (reduced) hintEl.classList.add("is-on"); });
   if (!reduced) applyBuild(0);
   const tilt = new THREE.Vector2();
   renderer.setAnimationLoop((now) => {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    if (!visible && !seq) return;
+    // Visibility measured every frame: observers proved unreliable when the page opens at #vuelos
+    const r = box.getBoundingClientRect();
+    const onScreen = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+    if (onScreen <= 0 && !seq) return;
     time += dt;
+    if (buildT < 0 && !built && loaded && onScreen > innerHeight * 0.35) buildT = 0;
     if (buildT >= 0 && !built && loaded) {
       buildT += dt;
       applyBuild(buildT);

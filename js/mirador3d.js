@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { Reflector } from "three/addons/objects/Reflector.js";
 
 const { S, $, esc, pad, reduced } = window.AM;
 const NT = window.NT;
@@ -128,9 +129,33 @@ function build() {
       for (let i = 0; i < 2600; i++) { g.fillStyle = ["#6f695e", "#a59e90", "#7c766a"][i % 3]; g.fillRect(rnd() * w, rnd() * h, 2, 2); }
     });
     gravel.wrapS = gravel.wrapT = THREE.RepeatWrapping;
-    gravel.repeat.set(10, 4);
-    const ground = mesh(new THREE.PlaneGeometry(44, 16), std("#ffffff", 1, 0, { map: gravel }), 0, 0, -1.5, near);
+    gravel.repeat.set(14, 12);
+    // Gravel runs from the cliff edge back past the truck, where the dirt road it came in on leaves into the trees
+    const ground = mesh(new THREE.PlaneGeometry(60, 50), std("#ffffff", 1, 0, { map: gravel }), 0, 0, 15.5, near);
     ground.rotation.x = -Math.PI / 2;
+    const track = mesh(new THREE.PlaneGeometry(4.6, 38), std("#8a6c4b", 1), 0.4, 0.01, 21, near);
+    track.rotation.x = -Math.PI / 2;
+    const back = [];
+    for (let k = 0, tries = 0; k < 26 && tries < 400; tries++) {
+      const x = rr(-28, 28), z = rr(9, 42);
+      if (Math.abs(x - 0.4) < 4.5) continue;
+      back.push([x, z, rr(4.5, 9)]);
+      k++;
+    }
+    const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.15, 0.26, 1, 6).translate(0, 0.5, 0), std("#5b4a3a", 0.95), back.length);
+    const crowns = new THREE.InstancedMesh(blob, std("#ffffff", 0.9, 0, { flatShading: true }), back.length * 2);
+    const ob = new THREE.Object3D();
+    back.forEach(([x, z, h], k) => {
+      ob.position.set(x, 0, z); ob.scale.set(1, h, 1); ob.rotation.set(0, 0, 0); ob.updateMatrix();
+      trunks.setMatrixAt(k, ob.matrix);
+      [0, 1].forEach((j) => {
+        const r = rr(1.8, 3);
+        ob.position.set(x + rr(-1, 1), h + rr(-0.4, 0.8), z + rr(-1, 1)); ob.scale.set(r, r * 0.75, r); ob.rotation.y = rnd() * 3; ob.updateMatrix();
+        crowns.setMatrixAt(k * 2 + j, ob.matrix);
+        crowns.setColorAt(k * 2 + j, greens[(k + j) % 4]);
+      });
+    });
+    near.add(trunks, crowns);
     const wood = std("#7a5634", 0.9);
     const postG = new THREE.BoxGeometry(0.13, 1.05, 0.13);
     for (let x = -14; x <= 14; x += 1.6) mesh(postG, wood, x, 0.52, -8.6, near);
@@ -215,8 +240,6 @@ function build() {
   const car = new THREE.Group();
   scene.add(car);
   const dash = std("#1d1d1f", 0.75), trim = std("#2a2a2c", 0.7), pad_ = std("#262628", 0.85);
-  const chrome = std("#c4c8cc", 0.16, 1, { envMap: env, envMapIntensity: 1.2 });
-  const glass = std("#1a2128", 0.05, 0.5, { envMap: env, envMapIntensity: 1.4 });
   const rbox = (w, h, d, r = 0.03) => new RoundedBoxGeometry(w, h, d, 3, r);
   const strut = (a, b, w, mat) => {
     const dir = new V3().subVectors(b, a);
@@ -278,18 +301,65 @@ function build() {
     mesh(new THREE.BoxGeometry(0.03, 0.1, 0.025), trim, 0, -0.12, 0, wheel);
     mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.3, 10), dash, 0, -0.05, -0.15, wheel).rotation.x = Math.PI / 2;
   }
-  // Windshield frame: A-pillars, roof header, sun visors, mirror; door sills and side mirrors
+  // Windshield frame: A-pillars, top trim, roof header, sun visors; door sills
+  const lining = std("#4a4843", 0.9);
   [-1, 1].forEach((s) => {
-    strut(new V3(s * 0.76, 0.99, -0.84), new V3(s * 0.66, 1.64, -0.12), 0.1, trim);
+    strut(new V3(s * 0.76, 0.99, -0.84), new V3(s * 0.66, 1.62, -0.22), 0.1, trim);
     mesh(new THREE.BoxGeometry(0.1, 0.32, 1.4), trim, s * 0.83, 0.86, -0.1, car);
-    mesh(rbox(0.55, 0.025, 0.2, 0.01), std("#4a4843", 0.9), s * 0.36, 1.65, -0.02, car);
-    mesh(rbox(0.11, 0.17, 0.25, 0.04), chrome, s * 1.02, 1.1, -0.66, car);
-    mesh(new THREE.PlaneGeometry(0.2, 0.13), glass, s * 1.02, 1.1, -0.53, car);
+    mesh(rbox(0.55, 0.025, 0.2, 0.01), lining, s * 0.36, 1.65, -0.02, car);
   });
-  mesh(rbox(1.5, 0.08, 0.32, 0.03), std("#4a4843", 0.9), 0, 1.68, 0.02, car);
-  mesh(new THREE.BoxGeometry(0.02, 0.1, 0.02), trim, 0.06, 1.6, -0.3, car);
-  mesh(rbox(0.22, 0.065, 0.035, 0.015), trim, 0.06, 1.54, -0.32, car);
-  mesh(new THREE.PlaneGeometry(0.2, 0.05), glass, 0.06, 1.54, -0.301, car);
+  mesh(new THREE.BoxGeometry(1.36, 0.06, 0.08), trim, 0, 1.615, -0.23, car);
+  mesh(rbox(1.5, 0.08, 0.32, 0.03), lining, 0, 1.68, 0.02, car);
+  mesh(new THREE.BoxGeometry(1.5, 0.04, 1.6), lining, 0, 1.7, 0.85, car);
+
+  // What the mirrors see behind the driver: seats, the cab's back wall and rear window, the truck's flanks and bed
+  const seat = std("#232325", 0.85);
+  [-0.37, 0.37].forEach((x) => {
+    mesh(rbox(0.5, 0.62, 0.14, 0.06), seat, x, 1.0, 0.68, car);
+    mesh(rbox(0.26, 0.18, 0.12, 0.05), seat, x, 1.44, 0.7, car);
+  });
+  mesh(rbox(1.42, 0.55, 0.16, 0.06), seat, 0, 0.98, 1.42, car);
+  [-0.42, 0, 0.42].forEach((x) => mesh(rbox(0.22, 0.14, 0.1, 0.04), seat, x, 1.32, 1.45, car));
+  mesh(new THREE.BoxGeometry(1.6, 0.5, 0.06), trim, 0, 0.95, 1.62, car);
+  mesh(new THREE.BoxGeometry(1.6, 0.14, 0.06), lining, 0, 1.63, 1.62, car);
+  [-1, 1].forEach((s) => mesh(new THREE.BoxGeometry(0.17, 0.42, 0.06), trim, s * 0.72, 1.39, 1.62, car));
+  const body = std("#757a7f", 0.38, 0.45, { envMap: env, envMapIntensity: 0.8 });
+  [-1, 1].forEach((s) => mesh(rbox(0.06, 0.5, 3.8, 0.025), body, s * 0.95, 0.76, 0.95, car));
+  mesh(new THREE.BoxGeometry(1.8, 0.04, 1.2), std("#232425", 0.9), 0, 0.62, 2.25, car);
+  mesh(rbox(1.86, 0.62, 0.07, 0.025), body, 0, 0.88, 2.85, car);
+
+  // Mirrors: real planar reflections in rounded glass, each turned the way a driver sets it
+  // (halfway between "toward my eyes" and "straight behind")
+  const roundRect = (w, h, r) => {
+    const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+    s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+    s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+    s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+    return s;
+  };
+  const housing = std("#1e1f21", 0.4, 0.25, { envMap: env, envMapIntensity: 0.7 });
+  const mirror = (pos, w, h, behind, texW) => {
+    const g = new THREE.Group();
+    g.position.copy(pos);
+    car.add(g);
+    const n = new V3().subVectors(CAM, pos).normalize().add(behind.normalize()).normalize();
+    g.lookAt(pos.clone().add(n));
+    mesh(new RoundedBoxGeometry(w + 0.03, h + 0.03, 0.09, 4, Math.min(w, h) * 0.3), housing, 0, 0, -0.05, g);
+    const glassMesh = new Reflector(new THREE.ShapeGeometry(roundRect(w, h, Math.min(w, h) * 0.25), 6), {
+      clipBias: 0.003, textureWidth: texW, textureHeight: Math.round((texW * h) / w), color: 0xb4bcc2
+    });
+    glassMesh.position.z = 0.003;
+    g.add(glassMesh);
+    return g;
+  };
+  const sideTex = lite ? 200 : 320;
+  [-1, 1].forEach((s) => {
+    mirror(new V3(s * 1.0, 1.1, -0.62), 0.21, 0.14, new V3(s * 0.04, -0.07, 1), sideTex);
+    mesh(new THREE.BoxGeometry(0.12, 0.035, 0.05), housing, s * 0.9, 1.04, -0.68, car);
+  });
+  mirror(new V3(0.06, 1.53, -0.3), 0.25, 0.075, new V3(0, -0.05, 1), lite ? 320 : 512);
+  strut(new V3(0.06, 1.6, -0.24), new V3(0.06, 1.57, -0.29), 0.024, trim);
 
   const camera = new THREE.PerspectiveCamera(55, 1, 0.05, 21000);
   camera.rotation.order = "YXZ";

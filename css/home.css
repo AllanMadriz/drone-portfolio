@@ -1,101 +1,17 @@
-/* ---------- TAKEOFF GATE ---------- */
-.gate-seen .takeoff { display: none; }
+/* ---------- ENTRY: the cabin world (cabana.html) ---------- */
+.gate-seen .world { display: none; }
 .gate-open { overflow: hidden; }
-.takeoff {
-  --p: 0; /* throttle 0→1 while the button is held */
-  position: fixed; inset: 0; z-index: 80; /* under grain/scratches so the film texture covers it too */
-  overflow: hidden;
-  background: var(--black); color: var(--white);
-  transition: opacity 0.8s;
-  -webkit-user-select: none; user-select: none;
+/* above the film grain: the world has its own look */
+.world { position: fixed; inset: 0; z-index: 95; background: #120c08; transition: opacity 0.8s; }
+.world.is-out { opacity: 0; pointer-events: none; }
+.world__frame { display: block; width: 100%; height: 100%; border: 0; }
+.world__skip {
+  position: absolute; top: 84px; left: 20px;
+  font: 700 13px/1 system-ui, sans-serif; color: #2a1a10;
+  background: #f3e3b8; border: 3px solid #5a3a1e; border-radius: 999px;
+  padding: 8px 16px; cursor: pointer; box-shadow: 0 3px 0 #5a3a1e;
 }
-/* Ground seen from just above the pad; it falls away when the drone climbs */
-.takeoff__ground {
-  position: absolute; inset: 0;
-  transform: scale(2.2);
-  transition: transform 1.9s cubic-bezier(.55, 0, .3, 1), filter 1.9s;
-}
-.takeoff__ground img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.1) brightness(0.5); }
-.takeoff__shadow {
-  position: absolute; left: 50%; top: 50%;
-  width: 120px; height: 120px;
-  translate: calc(-50% + 8px) calc(-50% + 10px);
-  border-radius: 50%;
-  background: radial-gradient(rgba(0, 0, 0, 0.65), transparent 70%);
-}
-
-.drone {
-  position: absolute; left: 50%; top: 46%; z-index: 2;
-  width: min(54vmin, 330px); translate: -50% -50%;
-  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.6));
-  transform: rotate(calc(var(--p) * 2deg));
-  transition: transform 1.9s cubic-bezier(.55, 0, .3, 1);
-}
-
-.takeoff__clouds { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-.takeoff__clouds i {
-  position: absolute; top: 110%;
-  width: 80vmax; height: 45vmax; border-radius: 50%;
-  background: radial-gradient(rgba(245, 242, 236, 0.95), rgba(245, 242, 236, 0) 65%);
-  filter: blur(18px); opacity: 0;
-}
-.takeoff__clouds i:nth-child(1) { left: -30vmax; }
-.takeoff__clouds i:nth-child(2) { left: 30%; }
-.takeoff__clouds i:nth-child(3) { left: -10vmax; width: 60vmax; }
-.takeoff__clouds i:nth-child(4) { left: 55%; width: 55vmax; }
-
-/* HUD reuses the viewfinder corners from the hero */
-.takeoff__hud {
-  position: absolute; inset: 20px var(--gutter); z-index: 4; pointer-events: none;
-  font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gray-3);
-}
-.takeoff__hud > * { position: absolute; }
-.hud-top { top: 10px; left: 44px; right: 44px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; }
-.hud-top b { color: var(--white); font-weight: 600; }
-.hud-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--white); vertical-align: 1px; animation: led 1.6s steps(2) infinite; }
-.hud-side { top: 50%; translate: 0 -50%; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.hud-side--l { left: 10px; }
-.hud-side--r { right: 10px; }
-.hud-side b { font-family: var(--display); font-weight: 900; font-size: clamp(30px, 4vw, 46px); line-height: 1; color: var(--white); font-variation-settings: "wdth" 62; }
-
-.takeoff__ui {
-  position: absolute; left: 0; right: 0; bottom: clamp(28px, 7vh, 64px); z-index: 5;
-  display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;
-  transition: opacity 0.3s;
-}
-.takeoff__status { margin: 0; font-family: var(--mono); font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; }
-.takeoff { cursor: pointer; } /* a tap anywhere skips the takeoff */
-.takeoff__meter { width: 180px; height: 2px; background: rgba(245, 242, 236, 0.2); }
-.takeoff__meter i { display: block; height: 100%; width: 0; background: var(--white); }
-.takeoff__skip {
-  margin-top: 6px;
-  font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
-  background: none; border: 1px solid rgba(245, 242, 236, 0.3); color: var(--gray-3);
-  padding: 8px 14px; cursor: pointer;
-}
-.takeoff__skip:hover, .takeoff__skip:focus-visible { color: var(--white); border-color: var(--white); }
-.takeoff__flash { position: absolute; inset: 0; z-index: 6; background: var(--white); opacity: 0; pointer-events: none; }
-
-/* Climb sequence */
-.takeoff.is-launch .takeoff__ui { opacity: 0; }
-.takeoff.is-launch .takeoff__ground { transform: scale(0.75); filter: blur(2px); }
-.takeoff.is-launch .drone { transform: scale(0.8) translateY(-6vh); }
-.takeoff.is-launch .takeoff__clouds i { animation: cloud 1.5s 0.45s ease-in forwards; }
-.takeoff.is-launch .takeoff__clouds i:nth-child(2) { animation-delay: 0.6s; }
-.takeoff.is-launch .takeoff__clouds i:nth-child(3) { animation-delay: 0.8s; }
-.takeoff.is-launch .takeoff__clouds i:nth-child(4) { animation-delay: 0.95s; }
-@keyframes cloud { 0% { top: 110%; opacity: 0; } 25% { opacity: 0.9; } 100% { top: -70%; opacity: 0.9; } }
-.takeoff.is-out { opacity: 0; pointer-events: none; }
-.takeoff.is-out .takeoff__flash { animation: whiteout 0.8s ease-out; }
-@keyframes whiteout { 0% { opacity: 0; } 25% { opacity: 0.9; } 100% { opacity: 0; } }
-
-@media (max-width: 600px) {
-  .hud-top { left: 36px; right: 36px; font-size: 10px; }
-  .hud-top span:last-child { display: none; }
-  .hud-side { top: 40%; }
-  .hud-side--l { left: 0; }
-  .hud-side--r { right: 0; }
-}
+.world__skip:hover, .world__skip:focus-visible { background: #f5c66e; }
 
 /* ---------- HERO STAGE: 3D drone pinned while the page scrolls past it ---------- */
 .stage { position: relative; z-index: 0; height: 320vh; } /* own stacking context, so Vuelos can slide over it */
@@ -476,8 +392,6 @@
 }
 
 /* ---------- CLEAN CINEMA THEME (home extras; the light tokens live in base.css .light) ---------- */
-/* The takeoff gate stays a dark flight screen */
-.home .takeoff { --black: #0c0c0b; --white: #f5f2ec; --gray-2: #6d6a64; --gray-3: #a8a49c; }
 /* Thin, oversized headings */
 .home .head h2 {
   font-weight: 300; font-variation-settings: "wdth" 100;

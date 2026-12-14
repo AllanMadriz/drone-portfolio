@@ -2,73 +2,22 @@
   const { S, $, $$, esc, pad, reduced, reveal, prepGlitch, glitch } = window.AM;
   const { canister, strip } = window.FILM;
 
-  // ---------- Takeoff gate: plays by itself — props spin up, the drone climbs and the page opens ----------
+  // ---------- Entry: the cabin world fills the screen until "Ver portfolio" (once per session) ----------
   const gate = $("[data-gate]");
   if (document.documentElement.classList.contains("gate-seen")) {
     gate.remove();
   } else {
     document.documentElement.classList.add("gate-open");
     try { sessionStorage.setItem("am-gate", "1"); } catch (e) { /* storage blocked */ }
-    $("[data-ground-img]").src = S.fotoDespegue;
-    $("[data-drone]").innerHTML = window.FILM.drone();
-    const status = $("[data-status]");
-    const meter = $("[data-meter]");
-    const altEl = $("[data-alt]");
-    const velEl = $("[data-vel]");
-    const props = [...$$("[data-prop]")].map((g) => ({ g, c: g.dataset.prop, a: Math.random() * 180 }));
-    const IDLE_MS = 500, SPOOL_MS = 1300; // pause on the pad, then motors arm and spin up
-
-    let p = 0, launched = false, closed = false;
-    const t0 = performance.now();
-    let last = t0;
-    const statusFor = (v) => launched ? "Despegando" : v === 0 ? "Listo para despegar" : v < 0.5 ? "Armando motores…" : "Motores encendidos";
-    const frame = (t) => {
-      const dt = Math.min(50, t - last);
-      last = t;
-      if (!launched) {
-        p = Math.max(0, Math.min(1, (t - t0 - IDLE_MS) / SPOOL_MS));
-        if (p >= 1) launch();
-      }
-      meter.style.width = `${Math.round(p * 100)}%`;
-      // Props: stopped at rest, up to ~10 turns/s at full throttle
-      const spin = launched ? 3.6 : p * 3.6;
-      props.forEach((pr) => {
-        pr.a = (pr.a + spin * dt) % 360;
-        pr.g.querySelector(".prop__blades").setAttribute("transform", `rotate(${pr.a.toFixed(1)} ${pr.c.replace(",", " ")})`);
-      });
-      gate.style.setProperty("--p", launched ? 1 : p.toFixed(3));
-      status.textContent = statusFor(p);
-      if (!closed) requestAnimationFrame(frame);
-    };
-    requestAnimationFrame(frame);
-
-    // Open the page: flash out the gate and hand over to the hero
-    const open = () => {
-      if (closed) return;
-      closed = true;
+    const world = $("[data-world]");
+    world.addEventListener("load", () => world.focus()); // so the keyboard drives the character right away
+    world.src = "cabana.html";
+    $("[data-skip]").addEventListener("click", () => {
       gate.classList.add("is-out");
       document.documentElement.classList.remove("gate-open");
       $$(".hero .glitch").forEach(glitch);
       setTimeout(() => gate.remove(), 800);
-    };
-    // Tapping anywhere (or the skip button) jumps straight to the page
-    gate.addEventListener("click", open);
-    if (reduced) open();
-
-    // Climb: ground falls away, clouds pass, altitude counts up, then the page appears
-    function launch() {
-      launched = true;
-      gate.classList.add("is-launch");
-      const c0 = performance.now(), CLIMB = 1900;
-      const count = (t) => {
-        const k = Math.min(1, (t - c0) / CLIMB);
-        altEl.textContent = Math.round(120 * k * k);
-        velEl.textContent = Math.round(36 * Math.sin(Math.PI * Math.min(1, k * 1.2)));
-        if (k < 1 && !closed) requestAnimationFrame(count);
-      };
-      requestAnimationFrame(count);
-      setTimeout(open, 1700);
-    }
+    }, { once: true });
   }
 
   const G = S.galeria || [];

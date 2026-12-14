@@ -9,42 +9,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Mono:wght@400;500;600&family=Reenie+Beanie&display=swap" rel="stylesheet">
   <script>
-    // Decide before first paint whether the takeoff gate shows (once per browser session)
+    // Decide before first paint whether the cabin world shows (once per browser session)
     try { if (sessionStorage.getItem("am-gate") === "1") document.documentElement.classList.add("gate-seen"); } catch (e) {}
   </script>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/home.css">
 </head>
 <body class="home light">
-  <div class="takeoff" data-gate role="dialog" aria-modal="true" aria-label="Despegue: animación de entrada">
-    <div class="takeoff__ground" aria-hidden="true">
-      <img class="bw" data-ground-img alt="">
-      <div class="pad"><span>H</span></div>
-      <i class="takeoff__shadow"></i>
-    </div>
-    <div class="takeoff__clouds" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-
-    <div class="drone" data-drone aria-hidden="true"></div>
-
-    <div class="takeoff__hud" aria-hidden="true">
-      <span class="vf__c vf__c--tl"></span><span class="vf__c vf__c--tr"></span>
-      <span class="vf__c vf__c--bl"></span><span class="vf__c vf__c--br"></span>
-      <div class="hud-top">
-        <span><b data-name></b></span>
-        <span>▮▮▮▮ 100%</span>
-        <span>GPS <i class="hud-dot"></i> 14 SAT</span>
-        <span>4K · 60 FPS · <span data-roll></span></span>
-      </div>
-      <div class="hud-side hud-side--l"><small>ALT</small><b data-alt>0</b><small>M</small></div>
-      <div class="hud-side hud-side--r"><small>VEL</small><b data-vel>0</b><small>KM/H</small></div>
-    </div>
-
-    <div class="takeoff__ui">
-      <p class="takeoff__status" data-status>Listo para despegar</p>
-      <div class="takeoff__meter" aria-hidden="true"><i data-meter></i></div>
-      <button type="button" class="takeoff__skip" data-skip>Saltar ▸▸</button>
-    </div>
-    <div class="takeoff__flash" aria-hidden="true"></div>
+  <div class="world" data-gate role="dialog" aria-modal="true" aria-label="La cabaña del bosque: mundo interactivo de entrada">
+    <iframe class="world__frame" data-world title="La cabaña del bosque"></iframe>
+    <button type="button" class="world__skip" data-skip>Ver portfolio ▸▸</button>
   </div>
 
   <header class="nav">
@@ -59,6 +33,7 @@
       <a href="naturaleza.html">Naturaleza</a>
       <a href="#sobre-mi">Sobre mí</a>
       <a href="#contacto">Contacto</a>
+      <a href="cabana.html">La cabaña</a>
     </nav>
   </header>
 

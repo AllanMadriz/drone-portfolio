@@ -15,8 +15,6 @@ window.SITE = {
 
   // Dron 3D del inicio: vacío = dron modelado en código. Con un .glb propio, ej: "assets/3d/dron.glb"
   modelo3d: "",
-  // Suelo que se ve bajo el dron en la pantalla de despegue
-  fotoDespegue: "assets/img/aereas/aereo-0003.jpg",
 
   // Proyección: clips cortos (8 s, sin audio). Se eligen desde la tira debajo de la pantalla.
   proyeccion: [

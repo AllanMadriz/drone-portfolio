@@ -44,6 +44,13 @@ window.SITE = {
     { src: "assets/img/aereas/aereo-0053.jpg", titulo: "Rompiente", lugar: "" }
   ],
 
+  // Video de apertura del portfolio (videos.html), a color
+  reel: { src: "assets/videos/reel.mp4", poster: "assets/videos/reel.jpg", titulo: "Reel · Costa Rica 2026" },
+
+  // Blog personal (videos.html): agregá entradas así, la más nueva primero:
+  // { titulo: "Mi primer vuelo", fecha: "Diciembre 2026", resumen: "Una línea.", texto: "Párrafo uno.\n\nPárrafo dos." }
+  blog: [],
+
   sobreMi: [
     "Soy Allan Madriz. De día escribo software; el resto del tiempo vuelo un dron por Costa Rica.",
     "Este sitio es mi archivo personal: cada proyecto es un vuelo nuevo. El primero recorre las iglesias del país, grabando cada templo y contando un poco de su historia.",

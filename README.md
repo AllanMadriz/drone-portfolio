@@ -11,10 +11,42 @@ blanco y negro, grano, rayones, interferencia y cuenta regresiva de proyector.
 - `js/film.js` — dibujos de rollos y tiras de película para decorar.
 
 ## Entrada: la cabaña del bosque
-Al entrar (una vez por sesión del navegador) se abre `cabana.html` a pantalla completa: un mundo 3D
+Al entrar se abre `cabana.html` a pantalla completa: un mundo 3D
 (three.js) con la cabaña, el lago, Lily y el dron, con ciclo de día y noche. Empieza con una nota de bienvenida.
-"Ver portfolio" la cierra y muestra el inicio. También se puede abrir sola desde "La cabaña" en el menú.
-Para verla de nuevo como entrada, abrí el sitio en una pestaña nueva. Sigue en construcción.
+"Ver portfolio" lleva a `videos.html`, el portfolio limpio. Sigue en construcción.
+Un camino lleva a la iglesia torcida: adentro hay una vitrina por cada iglesia de `iglesias` en
+`js/data.js` (maqueta, video y texto). Al agregar una iglesia ahí, aparece su vitrina sola.
+Al oeste, pasando la fogata, está la torre del guardabosques: arriba hay binoculares hacia
+`volcanes`, `playas` y `bosque` (de `js/data.js`, con sus `videos`) y un telescopio con los clips de
+`proyeccion`. Cada uno abre la bitácora con los lugares y sus videos.
+
+### Archivos del mundo
+`cabana.html` solo tiene el HTML; los estilos están en `css/cabana.css` y el código en `js/cabana/`,
+un archivo por parte del mundo:
+
+| Archivo | Qué tiene |
+| --- | --- |
+| `core.js` | render, escena, cámara, materiales y texturas pintadas |
+| `layout.js` | posiciones del mapa (cabaña, lago, iglesia, torre) y caminos |
+| `terrain.js`, `cabin.js`, `forest.js` | isla y lago, la cabaña por fuera, árboles, fogata y gallinero |
+| `church.js`, `tower.js` | la iglesia (con cementerio y rayos) y la torre del guardabosques |
+| `hero.js`, `cat.js`, `boat.js`, `hens.js`, `creatures.js` | el personaje, Lily, el bote, gallinas, monstruos y aves |
+| `effects.js`, `outline.js` | humo, niebla, ondas, ceniza y el contorno de tinta |
+| `interior.js` + `interior-cabin.js`, `interior-church.js`, `interior-tower.js` | los interiores |
+| `collision.js`, `controls.js`, `speech.js`, `interactions.js` | choques, cámara y teclado, globos de texto, el botón A |
+| `fishing.js`, `sound.js`, `daynight.js`, `transform.js`, `monsters.js`, `birds.js`, `lives.js` | pesca, sonido, día y noche, vidas |
+| `pc.js`, `minigame.js`, `cards.js`, `doors.js`, `cat-follow.js` | la computadora, la consola portátil con el juego «Rescatá a Lily», vitrinas y bitácora, entrar y salir, Lily siguiéndote |
+| `main.js` | el ciclo del juego y la nota de bienvenida |
+
+Cada archivo importa primero al anterior (ver el comentario en `main.js`), así se ejecutan en el
+mismo orden que antes. Los valores que cambian desde varios archivos están en `game` (`core.js`).
+
+## Portfolio limpio (videos.html)
+Portfolio editorial en blanco y negro (sin 3D): reel a color, iglesias, naturaleza, fotos, blog, contacto y redes.
+Es la página de "Ver portfolio" y la que se abre en la computadora de la cabaña.
+Todo sale de `js/data.js`: `reel`, `iglesias` (su `video`/`youtube`), `proyeccion` y los `videos` de `volcanes`/`playas`/`bosque`,
+`galeria`, `blog` y `redes`. Los clips de `assets/videos/` están exportados en blanco y negro (`hue=s=0`);
+para verlos a color hay que volver a exportarlos sin ese filtro.
 
 El contacto es solo por redes (`redes` en `js/data.js`); los botones "Sugerir" de los rollos abren la primera red.
 

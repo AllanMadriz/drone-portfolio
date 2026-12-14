@@ -2,23 +2,11 @@
   const { S, $, $$, esc, pad, reduced, reveal, prepGlitch, glitch } = window.AM;
   const { canister, strip } = window.FILM;
 
-  // ---------- Entry: the cabin world fills the screen until "Ver portfolio" (once per session) ----------
-  const gate = $("[data-gate]");
-  if (document.documentElement.classList.contains("gate-seen")) {
-    gate.remove();
-  } else {
-    document.documentElement.classList.add("gate-open");
-    try { sessionStorage.setItem("am-gate", "1"); } catch (e) { /* storage blocked */ }
-    const world = $("[data-world]");
-    world.addEventListener("load", () => world.focus()); // so the keyboard drives the character right away
-    world.src = "cabana.html";
-    $("[data-skip]").addEventListener("click", () => {
-      gate.classList.add("is-out");
-      document.documentElement.classList.remove("gate-open");
-      $$(".hero .glitch").forEach(glitch);
-      setTimeout(() => gate.remove(), 800);
-    }, { once: true });
-  }
+  // ---------- Entry: the cabin world always fills the screen; "Ver portfolio" goes to videos.html ----------
+  document.documentElement.classList.add("gate-open");
+  const world = $("[data-world]");
+  world.addEventListener("load", () => world.focus()); // so the keyboard drives the character right away
+  world.src = "cabana.html";
 
   const G = S.galeria || [];
   $$("[data-canister]").forEach((el) => {

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Allan Madriz — Videos y fotografía</title>
+  <meta name="description" content="Videos y fotografía de lugares de Costa Rica: iglesias, naturaleza, blog personal y contacto.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/videos.css">
+</head>
+<body>
+  <header class="top">
+    <a class="mark" href="#inicio"><b>AM</b><span data-name>Allan Madriz</span></a>
+    <nav aria-label="Secciones">
+      <a href="#iglesias">Iglesias</a>
+      <a href="#naturaleza">Naturaleza</a>
+      <a href="#fotos">Fotos</a>
+      <a href="#blog">Blog</a>
+      <a href="#contacto">Contacto</a>
+      <a href="#redes">Redes</a>
+      <a href="index.html">La cabaña</a>
+    </nav>
+  </header>
+
+  <main id="inicio">
+    <section class="hero">
+      <div class="hero__side">
+        <p class="kicker">Costa Rica · Video y fotografía</p>
+        <nav class="filters" aria-label="Ir a">
+          <a href="#inicio" class="on">Todo</a>, <a href="#iglesias">Iglesias</a>, <a href="#naturaleza">Naturaleza</a>, <a href="#fotos">Fotos</a>, <a href="#blog">Blog</a>
+        </nav>
+      </div>
+      <h1 class="display">Videos</h1>
+    </section>
+
+    <section class="reel" data-reel></section>
+
+    <section class="sec" id="iglesias">
+      <div class="sec__head"><span class="label">01 — Proyecto</span><h2 class="display">Iglesias</h2><p>Templos del país vistos desde arriba: arquitectura, pueblo e historia.</p></div>
+      <div class="cells" data-list="iglesias"></div>
+    </section>
+
+    <section class="sec" id="naturaleza">
+      <div class="sec__head"><span class="label">02 — Proyecto</span><h2 class="display">Naturaleza</h2><p>Volcanes, playas, bosque, montaña y campo.</p></div>
+      <div class="cells" data-list="naturaleza"></div>
+    </section>
+
+    <section class="sec" id="fotos">
+      <div class="sec__head"><span class="label">03 — Archivo</span><h2 class="display">Fotos</h2><p>Tomas sueltas del camino.</p></div>
+      <div class="cells cells--photos" data-list="fotos"></div>
+    </section>
+
+    <section class="sec" id="blog">
+      <div class="sec__head"><span class="label">04 — Notas</span><h2 class="display">Blog</h2><p>Historias y cosas que voy compartiendo poco a poco.</p></div>
+      <div class="rows" data-list="blog"></div>
+    </section>
+
+    <section class="sec sec--contact" id="contacto">
+      <div class="sec__head"><span class="label">05 — Contacto</span><h2 class="display">Hablemos</h2></div>
+      <div class="contact" data-list="contacto"></div>
+    </section>
+
+    <section class="sec" id="redes">
+      <div class="sec__head"><span class="label">06 — Redes</span><h2 class="display">Redes</h2></div>
+      <div class="rows" data-list="redes"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p class="display" data-name>Allan Madriz</p>
+    <div class="foot__line"><span>Costa Rica</span><span data-roll></span><span>© <i data-year></i></span></div>
+  </footer>
+
+  <div class="viewer" data-viewer hidden>
+    <button class="viewer__close" data-close aria-label="Cerrar">✕</button>
+    <div class="viewer__body" data-viewer-body></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/videos.js"></script>
+</body>
+</html>

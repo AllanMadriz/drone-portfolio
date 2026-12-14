@@ -7,18 +7,14 @@
   <meta name="description" content="Allan Madriz: videos con dron por Costa Rica. Proyectos personales, iglesias y más.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Mono:wght@400;500;600&family=Reenie+Beanie&display=swap" rel="stylesheet">
-  <script>
-    // Decide before first paint whether the cabin world shows (once per browser session)
-    try { if (sessionStorage.getItem("am-gate") === "1") document.documentElement.classList.add("gate-seen"); } catch (e) {}
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Mono:wght@400;500;600&family=Reenie+Beanie&family=Patrick+Hand&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/home.css">
 </head>
 <body class="home light">
   <div class="world" data-gate role="dialog" aria-modal="true" aria-label="La cabaña del bosque: mundo interactivo de entrada">
     <iframe class="world__frame" data-world title="La cabaña del bosque"></iframe>
-    <button type="button" class="world__skip" data-skip>Ver portfolio ▸▸</button>
+    <a class="world__skip" href="videos.html">Ver portfolio ▸▸</a>
   </div>
 
   <header class="nav">
@@ -186,13 +182,7 @@
   <script src="js/common.js"></script>
   <script src="js/film.js"></script>
   <script src="js/home.js"></script>
-  <script type="importmap">
-    { "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-    } }
-  </script>
-  <script type="module" src="js/drone3d.js"></script>
-  <script type="module" src="js/rc3d.js"></script>
+  <!-- The cabin always covers this page, so the old 3D scenes (js/drone3d.js, js/rc3d.js) are not
+       loaded: they kept rendering out of sight and slowed the cabin down, especially on phones. -->
 </body>
 </html>

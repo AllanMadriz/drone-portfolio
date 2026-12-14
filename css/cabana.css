@@ -1,0 +1,203 @@
+/* La cabaña del bosque: HUD de papel, notas, gamepad, computadora y vitrinas */
+:root { --cream: #e8d6b0; --brown: #5a3a1e; --dark: #2e1d0e; --ink: #3a2614;
+  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(160deg, #efe0b4, #e0c78e 55%, #cfae72); }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0e1317; touch-action: none; user-select: none; -webkit-user-select: none; font-family: Fredoka, system-ui, sans-serif; }
+canvas#c { display: block; width: 100%; height: 100%; }
+.vig { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(5,8,10,.55) 75%, rgba(3,5,6,.9) 100%); }
+.grain { position: fixed; inset: -50%; pointer-events: none; opacity: .12; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); animation: grain .5s steps(3) infinite; }
+@keyframes grain { 33% { transform: translate(-2%, 2%); } 66% { transform: translate(2%, -2%); } }
+.flash { position: fixed; inset: 0; pointer-events: none; background: #dfe8ff; opacity: 0; mix-blend-mode: screen; }
+/* every HUD slip is a scrap of the same old paper as the welcome note */
+.pill { position: relative; color: var(--ink); font-family: "Patrick Hand", Fredoka, sans-serif; font-weight: 400; filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)); }
+.pill::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper); box-shadow: inset 0 0 14px rgba(110,66,24,.45);
+  clip-path: polygon(0 7%, 8% 0, 22% 5%, 37% 1%, 52% 6%, 66% 0, 81% 4%, 93% 0, 100% 6%, 98.6% 30%, 100% 58%, 98.7% 82%, 100% 96%, 90% 100%, 76% 94%, 61% 99%, 46% 95%, 31% 100%, 17% 95%, 5% 100%, 0 94%, 1.4% 70%, 0 44%, 1.3% 20%); }
+.title { position: fixed; top: 20px; left: 20px; padding: 8px 22px 9px; font: 700 27px/1 Caveat, cursive; transform: rotate(-2deg); }
+.title small { display: block; font: 15px/1.1 "Patrick Hand", sans-serif; opacity: .8; }
+.count { position: fixed; top: 20px; right: 20px; padding: 8px 18px; font-size: 19px; text-align: right; transform: rotate(2deg); opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; }
+.count.on { opacity: 1; visibility: visible; }
+.count small { display: block; font-size: 14px; opacity: .8; }
+/* a faint, see-through controller: still reads as a gamepad but leaves the scene visible */
+.pad { position: fixed; left: 22px; bottom: 22px; width: 132px; height: 132px; opacity: .5; transition: opacity .25s; }
+.pad::before { content: ""; position: absolute; left: 44px; top: 44px; width: 44px; height: 44px; background: rgba(15,10,6,.3); }
+.pad:hover, .pad:active { opacity: .9; }
+.pad button, .rot button { position: absolute; width: 44px; height: 44px; padding: 0; border: 1.5px solid rgba(240,226,196,.55); background: rgba(15,10,6,.3); color: rgba(240,226,196,.85); font-size: 12px; cursor: pointer; touch-action: none; backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+.pad button.on, .rot button:active { background: rgba(240,226,196,.35); color: #fff; }
+.pad .u { left: 44px; top: 0; border-bottom: 0; border-radius: 10px 10px 0 0; } .pad .d { left: 44px; bottom: 0; border-top: 0; border-radius: 0 0 10px 10px; }
+.pad .l { left: 0; top: 44px; border-right: 0; border-radius: 10px 0 0 10px; } .pad .r { right: 0; top: 44px; border-left: 0; border-radius: 0 10px 10px 0; }
+.actwrap { position: fixed; right: 26px; bottom: 26px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.act { width: 68px; height: 68px; border-radius: 50%; border: 1.5px solid rgba(240,226,196,.6); background: rgba(150,60,20,.32); color: rgba(255,240,220,.92); font: 700 28px Fredoka, sans-serif; cursor: pointer; touch-action: none; backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); opacity: .7; transition: opacity .25s; }
+.act.on { background: rgba(200,98,46,.65); }
+.act.ready { opacity: 1; animation: bob 1.4s ease-in-out infinite; }
+@keyframes bob { 50% { box-shadow: 0 0 0 7px rgba(240,200,140,.16); background: rgba(200,98,46,.55); } }
+.actlabel { padding: 4px 16px; font-size: 18px; min-width: 90px; text-align: center; white-space: nowrap; transform: rotate(-1.5deg); }
+.rot { position: fixed; right: 108px; bottom: 30px; width: 88px; height: 40px; opacity: .5; }
+.rot button { width: 38px; height: 38px; border-radius: 50%; font-size: 15px; }
+.rot button:last-child { right: 0; }
+.hint { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 600; color: #cdbf9f; opacity: .6; white-space: nowrap; }
+.say { position: fixed; left: 0; top: 0; transform: translate(-50%, -100%); padding: 5px 16px 6px; font-size: 18px; white-space: nowrap; pointer-events: none; }
+.say::after { content: ""; position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); border: 7px solid transparent; border-top-color: #d8bf88; }
+.say.pop { font-size: 17px; color: #7a3a14; }
+.say.alert { color: #fff; font-size: 28px; padding: 0 14px; }
+.say.alert::before { background: #b8321e; box-shadow: none; } .say.alert::after { border-top-color: #b8321e; }
+.catch { position: fixed; left: 50%; top: 20%; transform: translate(-50%, -50%) scale(.5); opacity: 0; padding: 14px 30px; border-radius: 24px; text-align: center; transition: transform .3s cubic-bezier(.3,1.7,.5,1), opacity .2s; pointer-events: none; }
+.catch.on { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+.catch b { display: block; font: 700 30px/1.1 Caveat, cursive; } .catch span { font-size: 17px; }
+.reel { position: fixed; right: 40px; top: 50%; transform: translateY(-50%) scale(.8); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; display: flex; gap: 10px; align-items: stretch; padding: 14px; border-radius: 22px; }
+.reel.on { opacity: 1; transform: translateY(-50%) scale(1); }
+.reel .track { position: relative; width: 46px; height: 250px; background: #2a4a52; border: 3px solid var(--brown); border-radius: 14px; overflow: hidden; box-shadow: inset 0 0 14px rgba(0,0,0,.5); }
+.reel .zone { position: absolute; left: 3px; right: 3px; background: rgba(160,220,120,.55); border: 2px solid #d8f5b0; border-radius: 10px; }
+.reel .zone.in { background: rgba(190,250,140,.8); }
+.reel .ficon { position: absolute; left: 50%; font-size: 26px; transform: translate(-50%, 50%); line-height: 1; }
+.reel .prog { position: relative; width: 14px; height: 250px; background: #3a2a1a; border: 3px solid var(--brown); border-radius: 10px; overflow: hidden; }
+.reel .prog i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(#f5d36e, #e08a2e); }
+.reel p { position: absolute; left: 50%; bottom: -34px; transform: translateX(-50%); margin: 0; white-space: nowrap; font-size: 17px; color: var(--cream); text-shadow: 0 2px 2px #000; }
+.inside { position: fixed; inset: 0; display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .6s; }
+.inside.on { opacity: 1; pointer-events: auto; }
+.inside button { font: 700 15px Fredoka, sans-serif; border: 3px solid var(--brown); background: #f5c66e; color: var(--dark); border-radius: 999px; padding: 6px 22px; cursor: pointer; box-shadow: 0 3px 0 var(--brown); }
+.intro { background: rgba(12,8,5,.35); place-items: end center; padding-bottom: 12vh; }
+/* an old, yellowed note page: torn edges, faded ruling, a coffee ring and a fold */
+.note-wrap { filter: drop-shadow(0 10px 14px rgba(0,0,0,.55)); transform: rotate(-1.6deg); max-width: min(460px, 92vw); }
+.note {
+  position: relative; padding: 30px 34px 26px 48px; max-height: 76vh; overflow: auto;
+  color: #3a2614; font: 21px/1.32 "Patrick Hand", Fredoka, sans-serif; text-align: left;
+  background:
+    radial-gradient(circle at 84% 22%, transparent 34px, rgba(120,72,30,.22) 36px, rgba(120,72,30,.1) 40px, transparent 43px),
+    radial-gradient(ellipse at 12% 88%, rgba(110,66,24,.25), transparent 32%),
+    radial-gradient(ellipse at 92% 94%, rgba(90,50,20,.3), transparent 26%),
+    linear-gradient(90deg, transparent 49.6%, rgba(90,60,30,.13) 50%, rgba(255,250,230,.18) 50.6%, transparent 51.2%),
+    linear-gradient(90deg, transparent 34px, rgba(170,60,40,.35) 34px, rgba(170,60,40,.35) 36px, transparent 36px),
+    repeating-linear-gradient(transparent 0 27px, rgba(70,90,120,.16) 27px 28px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(160deg, #efe0b4, #e0c78e 55%, #cfae72);
+  box-shadow: inset 0 0 40px rgba(110,66,24,.45);
+  clip-path: polygon(0% 2%, 6% 0%, 13% 1.5%, 21% .3%, 30% 1.8%, 38% .4%, 47% 1.4%, 55% 0%, 63% 1.6%, 72% .5%, 80% 1.9%, 88% .2%, 95% 1.4%, 100% .6%, 99.2% 10%, 100% 22%, 98.9% 35%, 99.8% 48%, 98.8% 61%, 100% 74%, 99% 87%, 100% 98%, 93% 100%, 85% 98.4%, 76% 99.8%, 67% 98.2%, 58% 99.6%, 49% 98.3%, 40% 99.8%, 31% 98.1%, 22% 99.5%, 13% 98.3%, 5% 99.7%, 0% 98.5%, .9% 86%, 0% 73%, 1.1% 60%, .2% 47%, 1.2% 34%, 0% 21%, .8% 10%);
+}
+.note h2 { margin: 0 0 6px; font: 700 40px/1 Caveat, cursive; color: #2a1a0c; }
+.note p { margin: 0 0 12px; }
+.note .wip { font-size: 18px; color: #6a3a18; border-top: 2px dashed rgba(90,58,30,.45); padding-top: 10px; }
+.note .sign { margin: 4px 0 0; text-align: right; font: 700 30px/1 Caveat, cursive; }
+.intro button { display: block; margin: 14px auto 2px; }
+/* on wide screens the note sits to the right so you can see yourself on the porch */
+/* a church's glass case: the same old paper, a bit darker around the edges */
+.vit { z-index: 18; background: rgba(4,4,8,.55); }
+.vit .note-wrap { max-width: min(620px, 94vw); transform: rotate(.8deg); }
+.vit .note { max-height: 84vh; padding-top: 24px; }
+.vit .num { margin: 0; font: 700 22px/1 Caveat, cursive; color: #8a2a1a; }
+.vit h2 { margin: 2px 0 2px; }
+.vit .where { margin: 0 0 12px; font-size: 18px; opacity: .75; }
+.vit .media { position: relative; aspect-ratio: 16 / 9; margin: 0 0 12px; background: #1a1410; border: 3px solid #3a2614; transform: rotate(-.6deg); display: grid; place-items: center; overflow: hidden; }
+.vit .media video, .vit .media iframe, .vit .media img { width: 100%; height: 100%; object-fit: cover; border: 0; display: block; }
+.vit .media span { color: #e8d6b0; font: 700 26px/1.1 Caveat, cursive; text-align: center; padding: 0 16px; }
+.vit .thumbs { display: flex; gap: 6px; margin: -4px 0 12px; flex-wrap: wrap; }
+.vit .thumbs img { width: 64px; height: 44px; object-fit: cover; border: 2px solid #3a2614; cursor: pointer; }
+.vit .lead { font-size: 22px; }
+.vit .thumbs .chip { margin: 0; padding: 3px 10px !important; font: 16px "Patrick Hand", sans-serif !important; border: 1.5px solid rgba(58,38,20,.6) !important; background: rgba(255,244,210,.5) !important; box-shadow: none !important; border-radius: 3px !important; }
+.vit .thumbs .chip.on { background: #3a2614 !important; color: #f3e3b8 !important; }
+.vit .thumbs .chips-sep { flex-basis: 100%; height: 0; }
+.vit .nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.vit .nav button { margin: 0; }
+.vit .x { position: absolute; top: 10px; right: 12px; padding: 2px 12px !important; }
+@media (min-width: 1000px) { .intro { place-items: center end; padding: 0 7vw 0 0; } }
+.back { position: fixed; top: 84px; left: 20px; padding: 5px 14px; font-size: 17px; color: var(--ink); text-decoration: none; display: none; transform: rotate(1deg); }
+.back.on { display: block; }
+.hearts { position: fixed; top: 136px; right: 20px; padding: 4px 12px; font-size: 17px; letter-spacing: 2px; opacity: 0; transition: opacity .6s; transform: rotate(1.5deg); }
+.snd { position: fixed; top: 88px; right: 20px; padding: 4px 14px; font-size: 16px; border: 0; background: none; cursor: pointer; transform: rotate(-1deg); }
+.dead { position: fixed; left: 50%; top: 30%; transform: translate(-50%, -50%); padding: 14px 26px; text-align: center; opacity: 0; transition: opacity .6s; pointer-events: none; max-width: 320px; }
+.dead.on { opacity: 1; } .dead b { display: block; font: 700 30px/1.1 Caveat, cursive; } .dead span { font-size: 17px; }
+.pc { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(6,4,2,.84); opacity: 0; pointer-events: none; transition: opacity .4s; font-family: Tahoma, Verdana, sans-serif; }
+.pc.on { opacity: 1; pointer-events: auto; }
+.monitor { position: relative; width: min(94vw, calc(84vh * 4 / 3)); aspect-ratio: 4 / 3; padding: 3% 3% 6.5%; box-sizing: border-box; background: linear-gradient(#e6decd, #c8bea8); border-radius: 18px; box-shadow: inset 0 -6px 0 rgba(0,0,0,.15), inset 0 2px 0 rgba(255,255,255,.5), 0 30px 60px rgba(0,0,0,.6); }
+.monitor .led { position: absolute; right: 6%; bottom: 2.6%; width: 9px; height: 9px; border-radius: 50%; background: #5bd35b; box-shadow: 0 0 8px #5bd35b; }
+.monitor .brand { position: absolute; left: 50%; bottom: 2%; transform: translateX(-50%); font: 700 11px Tahoma, sans-serif; letter-spacing: .3em; color: #8a8070; }
+.screen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 10px; background: #000; box-shadow: inset 0 0 0 3px #2a2620; }
+.desk { position: absolute; inset: 0; opacity: 0; transform: scale(1, .005);
+  background: radial-gradient(ellipse 34% 9% at 28% 20%, rgba(255,255,255,.85), transparent 70%), radial-gradient(ellipse 24% 7% at 70% 12%, rgba(255,255,255,.7), transparent 70%), radial-gradient(ellipse 20% 6% at 86% 30%, rgba(255,255,255,.55), transparent 70%),
+    radial-gradient(ellipse 110% 58% at 32% 104%, #7cc846 60%, #5ba832 63%, transparent 63.4%), radial-gradient(ellipse 85% 46% at 98% 112%, #4f9a2a 60%, transparent 60.4%), linear-gradient(#2b66d0, #5f9feb 55%, #b6dbf8); }
+.pc.on .desk { animation: crtOn .55s .1s forwards; }
+@keyframes crtOn { 0% { opacity: 1; transform: scale(1, .005); filter: brightness(4); } 45% { opacity: 1; transform: scale(1, .005); } 100% { opacity: 1; transform: none; filter: none; } }
+.crt { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(rgba(0,0,0,.07) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 62%, rgba(0,0,0,.35)); }
+.icons { position: absolute; left: 2%; top: 3%; display: grid; gap: 14px; }
+.ico { width: 74px; text-align: center; color: #fff; font-size: 11px; text-shadow: 1px 1px 1px #000; }
+.ico i { display: block; font-style: normal; font-size: 30px; line-height: 1.1; }
+.ico span { padding: 0 2px; }
+.ico.sel span { background: #316ac5; } .ico.sel i { filter: brightness(.7) sepia(1) hue-rotate(180deg) saturate(3); }
+.task { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; display: flex; align-items: center; justify-content: space-between; background: linear-gradient(#3a76e0, #2459d6 12%, #2150c8 90%, #1941a5); color: #fff; font-size: 11px; }
+.task .start { height: 100%; padding: 0 18px 0 12px; border: 0; border-radius: 0 12px 12px 0; background: linear-gradient(#5fb457, #3d9b36 50%, #2f882b); color: #fff; font: italic 700 15px Tahoma, sans-serif; text-shadow: 1px 1px 1px rgba(0,0,0,.5); }
+.task span { height: 100%; display: flex; align-items: center; padding: 0 14px; background: linear-gradient(#1ea0f0, #0f84d6); border-left: 1px solid #0a5ca8; }
+.win { position: absolute; left: 12%; top: 4%; width: 84%; height: calc(96% - 38px); display: flex; flex-direction: column; background: #ece9d8; border: 3px solid #0b47c9; border-top: 0; border-radius: 8px 8px 0 0; box-shadow: 0 8px 24px rgba(0,0,0,.4); transform: scale(.15); transform-origin: 0 40%; opacity: 0; transition: transform .28s ease-out, opacity .2s; }
+.win.open { transform: none; opacity: 1; }
+.win .bar { display: flex; justify-content: space-between; align-items: center; padding: 4px 4px 4px 8px; border-radius: 7px 7px 0 0; background: linear-gradient(#3d8df5, #0b5ae0 35%, #0a4fd1 80%, #0a46bd); color: #fff; font: 700 12px Tahoma, sans-serif; text-shadow: 1px 1px 1px #0a2a80; }
+.win .bar b { display: flex; gap: 2px; }
+.win .bar i { width: 20px; height: 20px; display: grid; place-items: center; font-style: normal; font-size: 11px; border: 1px solid #fff; border-radius: 3px; background: linear-gradient(#5a9cf8, #1c64e6); cursor: default; }
+.win .bar i.x { background: linear-gradient(#e8866a, #c8401e); cursor: pointer; }
+.win .url { display: flex; align-items: center; gap: 8px; padding: 3px 6px; font-size: 11px; color: #333; border-bottom: 1px solid #aca899; }
+.win .url em { flex: 1; font-style: normal; background: #fff; border: 1px solid #7f9db9; padding: 2px 6px; }
+.page { flex: 1; width: 100%; border: 0; background: #faf8f4; }
+.cursor { position: absolute; left: 62%; top: 58%; width: 17px; height: 25px; z-index: 3; pointer-events: none; transition: left .9s ease-in-out, top .9s ease-in-out, opacity .4s;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 25'%3E%3Cpath d='M1 1v20l5-5 3.5 7.5 3-1.4L9 14.8h7z' fill='%23fff' stroke='%23000' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat; }
+.pc-off { position: absolute; top: 18px; right: 20px; font: 18px "Patrick Hand", sans-serif; padding: 4px 14px; border: 0; background: none; cursor: pointer; }
+.fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .45s; }
+.fade.on { opacity: 1; }
+.clock { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) rotate(-.8deg); padding: 6px 12px 6px 16px; display: flex; align-items: center; gap: 10px; font-size: 19px; }
+.clock i { width: 70px; height: 7px; border: 1.5px solid rgba(58,38,20,.7); border-radius: 2px; overflow: hidden; display: block; }
+.clock i b { display: block; height: 100%; width: 0; background: repeating-linear-gradient(-45deg, #6a3a18 0 2px, transparent 2px 4px); }
+.clock button { font: 16px "Patrick Hand", sans-serif; border: 1.5px solid rgba(58,38,20,.6); background: rgba(255,244,210,.45); color: var(--ink); border-radius: 3px; padding: 1px 8px; cursor: pointer; }
+.scare { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 30%, rgba(150,0,0,.65)); opacity: 0; transition: opacity .7s; }
+.scare.on { opacity: 1; transition: none; }
+/* phones: three tidy rows on top (name + sound, clock, portfolio + hearts/fish), controls at the bottom */
+@media (max-width: 640px) {
+  .hint { display: none; }
+  .title { top: 12px; left: 12px; padding: 6px 16px 7px; font-size: 22px; }
+  .title small { font-size: 13px; }
+  .snd { top: 16px; right: 12px; font-size: 15px; padding: 4px 12px; }
+  .clock { top: 64px; font-size: 16px; gap: 7px; padding: 5px 10px 5px 12px; }
+  .clock i { width: 46px; }
+  .clock button { font-size: 14px; padding: 1px 6px; white-space: nowrap; }
+  .back { top: 110px; left: 12px; font-size: 15px; }
+  .hearts { top: 110px; right: 12px; font-size: 15px; }
+  .count { top: 150px; right: 12px; font-size: 16px; padding: 6px 14px; }
+  .pad { left: 14px; bottom: 18px; }
+  .actwrap { right: 16px; bottom: 20px; align-items: flex-end; }
+  .actlabel { font-size: 16px; max-width: calc(100vw - 190px); white-space: normal; text-align: right; }
+  .rot { right: auto; left: 50%; transform: translateX(-12%); bottom: 26px; }
+  .reel { right: 14px; }
+  .say { font-size: 16px; white-space: normal; width: max-content; max-width: 78vw; text-align: center; }
+  .note { font-size: 19px; padding: 24px 22px 20px 40px; }
+}
+/* phone held upright: a taller screen, and the browser window fills it */
+@media (max-width: 640px) and (orientation: portrait) {
+  .monitor { aspect-ratio: 3 / 4; width: min(94vw, calc(76vh * 3 / 4)); padding: 4% 4% 9%; }
+  .win { left: 3%; width: 94%; }
+  .ico { width: 58px; font-size: 10px; } .ico i { font-size: 24px; }
+  .pc-off { top: 12px; right: 12px; }
+}
+/* the handheld console: dark body, a controller on each side with a coloured accent, the game in the middle */
+.sw { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; gap: 14px; background: rgba(6,4,10,.86); opacity: 0; pointer-events: none; transition: opacity .35s; }
+.sw.on { opacity: 1; pointer-events: auto; }
+.sw-body { display: flex; align-items: stretch; width: min(94vw, 900px); filter: drop-shadow(0 18px 30px rgba(0,0,0,.6)); }
+.sw-screen { flex: 1; padding: 2.2% 2.6%; background: linear-gradient(#26262b, #1a1a1e); border-block: 2px solid #34343a; }
+.sw-screen canvas { display: block; width: 100%; aspect-ratio: 400 / 224; image-rendering: pixelated; border-radius: 4px; background: #000; box-shadow: 0 0 0 3px #0c0c0e; }
+.jc { position: relative; width: clamp(64px, 13%, 120px); background: linear-gradient(#2c2c31, #1f1f23); display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: 10px 0; }
+.jc-l { border-radius: 40px 0 0 40px; box-shadow: inset -3px 0 0 #38c8e8; }
+.jc-r { border-radius: 0 40px 40px 0; box-shadow: inset 3px 0 0 #e8483a; }
+.jc .stick { width: 38%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #3a3a40, #0e0e10 70%); box-shadow: 0 0 0 3px #141416; }
+.jc button, .jc .mini { font: 700 14px Fredoka, sans-serif; color: #cfd0d6; border: 0; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+.jc .mini { background: none; font-size: 20px; line-height: 1; padding: 0 6px; }
+.dpad { display: flex; gap: 6px; }
+.dpad button { width: clamp(30px, 4.6vw, 44px); aspect-ratio: 1; border-radius: 50%; background: #111114; box-shadow: inset 0 -2px 0 #000; }
+.abxy .ab { width: clamp(40px, 6vw, 58px); aspect-ratio: 1; border-radius: 50%; background: #111114; box-shadow: inset 0 -2px 0 #000, 0 0 0 2px #e8483a55; font-size: 18px; }
+.jc button.on { background: #3a3a44; color: #fff; }
+.sw-help { margin: 0; font: 15px "Patrick Hand", sans-serif; color: #cdbf9f; text-align: center; padding: 0 12px; }
+@media (max-width: 640px) { .sw-help { display: none; } .jc { width: 64px; } }
+/* phone held upright: the screen goes full width on top and the two controllers sit below it, with bigger buttons */
+@media (max-width: 640px) and (orientation: portrait) {
+  .sw-body { flex-wrap: wrap; width: 96vw; }
+  .sw-screen { order: -1; flex-basis: 100%; padding: 10px; border: 0; border-radius: 22px 22px 0 0; }
+  .jc { box-sizing: border-box; width: 50%; height: 150px; flex-direction: row; justify-content: space-around; padding: 0 10px; }
+  .jc-l { border-radius: 0 0 0 46px; box-shadow: inset 0 3px 0 #38c8e8; }
+  .jc-r { border-radius: 0 0 46px 0; box-shadow: inset 0 3px 0 #e8483a; }
+  .jc .stick { width: 34px; }
+  .dpad button { width: 52px; }
+  .abxy .ab { width: 70px; font-size: 22px; }
+}

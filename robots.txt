@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://allanmadriz.pages.dev/sitemap.xml

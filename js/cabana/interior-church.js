@@ -70,11 +70,11 @@ function miniChurch(m = {}) {
     mesh(G.box, M("#1c1a1a"), x, 1.55, z, F2).scale.set(.5, .04, .04);
     solid(F, x, z, .5, .5);
   }
-  // four pews near the altar, one knocked over; you can sit on the rest
+  // four pews on each side, spread down the nave with room to walk between them; one knocked over
   const pewM = woodM("#4a3020");
-  for (let row = 0; row < 2; row++) for (const sd of [-1, 1]) {
-    const z = -CD + 4.4 + row * 1.6, x = sd * 2.05, p = new THREE.Group(); p.position.set(x, 0, z); F2.add(p);
-    const fallen = row === 1 && sd > 0;
+  for (let row = 0; row < 4; row++) for (const sd of [-1, 1]) {
+    const z = -CD + 4.4 + row * 3.3, x = sd * 2.05, p = new THREE.Group(); p.position.set(x, 0, z); F2.add(p);
+    const fallen = row === 2 && sd > 0;
     if (fallen) { p.rotation.set(-1.35, rr(-.3, .3), 0); p.position.y = .15; }
     box(p, 2.5, .1, .55, 0, .47, 0, pewM, 0, .03);
     box(p, 2.5, .62, .08, 0, .8, .26, pewM, 0, .02);

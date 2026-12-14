@@ -3,8 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Allan Madriz — Vuelos sobre Costa Rica</title>
-  <meta name="description" content="Allan Madriz: videos con dron por Costa Rica. Proyectos personales, iglesias y más.">
+  <title>Allan Madriz — Videos con dron de Costa Rica</title>
+  <meta name="description" content="Videos y fotografía con dron de iglesias, volcanes y paisajes de Costa Rica, dentro de un mundo 3D: una cabaña en el bosque llena de secretos.">
+  <!-- seo:head -->
+  <link rel="canonical" href="https://allanmadriz.pages.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Allan Madriz">
+  <meta property="og:locale" content="es_CR">
+  <meta property="og:title" content="Allan Madriz — Videos con dron de Costa Rica">
+  <meta property="og:description" content="Videos y fotografía con dron de iglesias, volcanes y paisajes de Costa Rica, dentro de un mundo 3D: una cabaña en el bosque llena de secretos.">
+  <meta property="og:url" content="https://allanmadriz.pages.dev/">
+  <meta property="og:image" content="https://allanmadriz.pages.dev/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Toma con dron de la costa de Costa Rica con el nombre Allan Madriz">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Allan Madriz — Videos con dron de Costa Rica">
+  <meta name="twitter:description" content="Videos y fotografía con dron de iglesias, volcanes y paisajes de Costa Rica, dentro de un mundo 3D: una cabaña en el bosque llena de secretos.">
+  <meta name="twitter:image" content="https://allanmadriz.pages.dev/assets/img/og.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://allanmadriz.pages.dev/#allan","name":"Allan Madriz","url":"https://allanmadriz.pages.dev/","image":"https://allanmadriz.pages.dev/assets/img/allan.webp","description":"Videos y fotografía con dron de lugares de Costa Rica.","address":{"@type":"PostalAddress","addressCountry":"CR"},"sameAs":["https://www.instagram.com/allanmadrizzu/","https://www.tiktok.com/@allanmadrizz","https://www.facebook.com/allanalberto.madrizzuniga.1"]},{"@type":"WebSite","@id":"https://allanmadriz.pages.dev/#site","url":"https://allanmadriz.pages.dev/","name":"Allan Madriz","inLanguage":"es","publisher":{"@id":"https://allanmadriz.pages.dev/#allan"}}]}</script>
+<!-- /seo:head -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Mono:wght@400;500;600&family=Reenie+Beanie&family=Patrick+Hand&family=Caveat:wght@700&display=swap" rel="stylesheet">
@@ -20,158 +38,40 @@
     <a class="world__skip" href="videos.html">Ver portfolio ▸▸</a>
   </div>
 
-  <header class="nav">
-    <a href="#inicio" class="nav__brand"><span data-name></span><i data-roll></i></a>
-    <span class="nav__frame" data-frame>FR <b>01</b>/36</span>
-    <button class="nav__toggle" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
-    <nav class="nav__links">
-      <a href="#vuelos">Vuelos</a>
-      <a href="#proyeccion">Proyección</a>
-      <a href="#revelados">Revelados</a>
-      <a href="iglesias.html">Iglesias</a>
-      <a href="naturaleza.html">Naturaleza</a>
-      <a href="#sobre-mi">Sobre mí</a>
-      <a href="#contacto">Contacto</a>
-      <a href="cabana.html">La cabaña</a>
-    </nav>
-  </header>
-
-  <main>
-    <!-- Hero stage: tall scroll track; the drone stays pinned and moves with scroll -->
-    <section class="stage" id="inicio" data-stage data-frame-section>
-      <div class="stage__sticky">
-        <p class="stage__word" data-stage-word aria-hidden="true">madriz</p>
-        <i class="stage__night" aria-hidden="true"></i>
-        <canvas class="stage__canvas" data-drone3d aria-label="Dron en 3D" role="img"></canvas>
-        <!-- Labels pinned to parts of the 3D drone; drone3d.js moves them, two per beat -->
-        <div class="callouts" aria-hidden="true">
-          <div class="callout" data-callout="lens" data-beat="0"><span class="callout__in"><i></i><b></b><span>[ Cámara ] gimbal estabilizado</span></span></div>
-          <div class="callout" data-callout="prop" data-beat="0"><span class="callout__in"><i></i><b></b><span>[ Hélices ] vuelo estable</span></span></div>
-          <div class="callout" data-callout="nose" data-beat="1"><span class="callout__in"><i></i><b></b><span>[ Sensores ] visión frontal</span></span></div>
-          <div class="callout" data-callout="top" data-beat="1"><span class="callout__in"><i></i><b></b><span>[ GPS ] 14 satélites</span></span></div>
-          <div class="callout" data-callout="lens" data-beat="2"><span class="callout__in"><i></i><b></b><span>[ 4K · 60 FPS ] grabación</span></span></div>
-          <div class="callout" data-callout="rear" data-beat="2"><span class="callout__in"><i></i><b></b><span>[ Edición ] color y montaje</span></span></div>
-        </div>
-        <div class="stage__hud" aria-hidden="true">
-          <span class="vf__c vf__c--tl"></span><span class="vf__c vf__c--tr"></span>
-          <span class="vf__c vf__c--bl"></span><span class="vf__c vf__c--br"></span>
-          <span class="stage__tag stage__tag--tl"><i class="rec-dot"></i> REC · <span data-tc>00:00:00:00</span></span>
-          <span class="stage__tag stage__tag--tr">[ 4K · 60 FPS ]</span>
-          <span class="stage__tag stage__tag--bl">[ ALT <b data-stage-alt>0</b> M ]</span>
-          <span class="stage__tag stage__tag--br">GPS ● 14 SAT</span>
-        </div>
-        <div class="stage__copy">
-          <div class="stage__step is-on" data-step="0">
-            <p class="eyebrow"><span data-name></span> · Costa Rica</p>
-            <h1>Costa Rica desde el aire. <span>Vuelos, historias y lugares contados con dron.</span></h1>
-            <a href="#vuelos" class="stage__cta">Ver los vuelos ↓</a>
-          </div>
-          <div class="stage__step" data-step="1">
-            <p class="eyebrow">[ Vuelos ]</p>
-            <h2>Cada vuelo es una historia. <span>Iglesias, naturaleza y lo que viene.</span></h2>
-          </div>
-          <div class="stage__step" data-step="2">
-            <p class="eyebrow">[ Filmmaking ]</p>
-            <h2>Del despegue al color final. <span>Grabación, edición y montaje.</span></h2>
-          </div>
-        </div>
-        <p class="stage__scroll" data-scroll-hint aria-hidden="true">Scroll <span>↓</span></p>
-        <!-- Scroll feedback: an altimeter ruler that rolls and a route progress line -->
-        <div class="altimeter" aria-hidden="true">
-          <div class="altimeter__tape" data-alt-tape></div>
-          <i class="altimeter__mark"></i>
-        </div>
-        <ol class="route" aria-hidden="true">
-          <li data-route="0"><span>01</span> Despegue</li>
-          <li data-route="1"><span>02</span> Vuelos</li>
-          <li data-route="2"><span>03</span> Filmmaking</li>
-          <i class="route__fill" data-route-fill></i>
-        </ol>
-        <!-- Mist that rolls in at the end of the flight and carries into Vuelos -->
-        <div class="stage__mist" aria-hidden="true"><i></i><i></i><i></i></div>
-      </div>
-    </section>
-
-    <section class="section" id="vuelos" data-frame-section>
-      <div class="head reveal">
-        <p class="eyebrow">01 · Proyectos</p>
-        <h2 class="glitch">Vuelos</h2>
-        <p>Cada proyecto es un vuelo nuevo, con su propio destino y su propia estética. Algunos ya despegaron; otros siguen en tierra.</p>
-      </div>
-      <div class="rolls" data-rolls></div>
-      <div class="rc" data-rc>
-        <canvas class="rc__canvas" data-rc3d aria-hidden="true"></canvas>
-        <p class="rc__hint" data-rc-hint aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 10.5V9a1.5 1.5 0 0 1 3 0v2"/><path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.6-2.2L4.3 15.6a1.6 1.6 0 0 1 2.4-2.1L9 15.5"/><circle cx="10.5" cy="3" r="0.1"/></svg> Tocá una foto para entrar al vuelo</p>
-      </div>
-      <figure class="print print--loose print--rolls" aria-hidden="true">
-        <img class="bw" data-loose="0" alt="">
-        <figcaption data-loose-cap="0"></figcaption>
-        <span class="tape"></span>
-      </figure>
-    </section>
-
-    <section class="section projection" id="proyeccion" data-frame-section>
-      <div class="head reveal">
-        <p class="eyebrow">02 · En movimiento</p>
-        <h2 class="glitch">Proyección</h2>
-        <p>Fragmentos de vuelo. Elegí una bobina de la tira para proyectarla.</p>
-      </div>
-      <div class="projector reveal">
-        <div class="projector__beam" aria-hidden="true"></div>
-        <div class="projector__screen flicker">
-          <video class="bw" data-screen muted loop playsinline preload="metadata"></video>
-          <span class="projector__label" data-screen-label></span>
-        </div>
-        <div class="projector__reels" data-reels role="tablist" aria-label="Elegir clip"></div>
-      </div>
-    </section>
-
-    <section class="section sheet-section" id="revelados" data-frame-section>
-      <div class="head reveal">
-        <p class="eyebrow">03 · Fotografía</p>
-        <h2 class="glitch">Revelados</h2>
-        <p>Tomas sueltas del dron, todavía en blanco y negro. Abrí una para revelarla a color. Las marcadas en rojo son mis favoritas.</p>
-      </div>
-      <div class="sheet reveal" data-sheet></div>
-    </section>
-
-    <section class="section section--paper" id="sobre-mi" data-frame-section>
-      <div class="about">
-        <div class="about__prints reveal">
-          <figure class="print print--negative"><img src="assets/img/allan.webp" alt=""></figure>
-          <figure class="print print--about">
-            <img class="bw" data-photo alt="Allan Madriz">
-            <figcaption data-photo-caption></figcaption>
-            <span class="tape"></span><span class="tape tape--b"></span>
-          </figure>
-        </div>
-        <div class="about__text">
-          <div class="head head--left reveal">
-            <p class="eyebrow">04 · Quién soy</p>
-            <h2 class="glitch">Sobre mí</h2>
-          </div>
-          <div class="reveal" data-about></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="contacto" data-frame-section>
-      <div class="head reveal">
-        <p class="eyebrow">05 · Contacto</p>
-        <h2 class="glitch">Hablemos</h2>
-        <p>¿Querés una toma aérea de tu iglesia, evento o proyecto? Escribime por cualquiera de mis redes.</p>
-      </div>
-      <div class="contact-deco" aria-hidden="true">
-        <figure class="print print--loose"><img class="bw" data-loose="1" alt=""><figcaption data-loose-cap="1"></figcaption></figure>
-        <div class="contact-deco__canister" data-canister="AM 400|24 EXP"></div>
-      </div>
-      <div class="contact reveal">
-        <ul class="socials" data-socials></ul>
-      </div>
-    </section>
+  <main class="about">
+    <!-- seo:summary -->
+    <h1>Allan Madriz: videos con dron de Costa Rica</h1>
+    <p>Este es mi sitio personal, un pasatiempo donde comparto videos y fotos con dron de lugares de Costa Rica que me parecen especiales, y un blog que va creciendo poco a poco.</p>
+    <p>La entrada es un mundo 3D interactivo: una cabaña en el bosque donde vivo con Lily, mi gata; una iglesia antigua con una vitrina por cada templo que grabé; y una torre de guardabosques con binoculares que abren los videos de naturaleza.</p>
+    <p><a href="videos.html">Ver el portfolio de videos y fotografía</a></p>
+    <h2>Iglesias de Costa Rica</h2>
+    <ul>
+      <li><a href="videos.html#iglesias">Basílica de Nuestra Señora de los Ángeles</a> (Cartago): Centro de la romería del 2 de agosto y hogar de La Negrita, patrona de Costa Rica.</li>
+      <li><a href="videos.html#iglesias">Iglesia de San José de Orosi</a> (Orosi, Paraíso, Cartago): De la época colonial y todavía en uso, rodeada por el valle de Orosi.</li>
+      <li><a href="videos.html#iglesias">Ruinas de Santiago Apóstol</a> (Cartago centro, Cartago): El templo que nunca se terminó; hoy un jardín entre muros de piedra.</li>
+      <li><a href="videos.html#iglesias">Iglesia de Nuestra Señora de las Mercedes</a> (Grecia, Alajuela): La famosa iglesia roja de metal, armada con láminas traídas de Europa.</li>
+      <li><a href="videos.html#iglesias">Catedral Metropolitana</a> (San José centro, San José): Frente al Parque Central, la sede de la arquidiócesis de San José.</li>
+      <li><a href="videos.html#iglesias">Iglesia Colonial de San Blas</a> (Nicoya, Guanacaste): Templo colonial en el corazón de Nicoya, con muros blancos y techo de teja.</li>
+    </ul>
+    <h2>Naturaleza: volcanes, playas y bosque</h2>
+    <ul>
+      <li><a href="videos.html#naturaleza">Rincón de la Vieja</a> (Parque Nacional Rincón de la Vieja, Guanacaste): Fumarolas, pailas de barro y bosque seco a sus pies.</li>
+      <li><a href="videos.html#naturaleza">Miravalles</a> (Bagaces, Guanacaste): El más alto de Guanacaste, rodeado de aguas termales.</li>
+      <li><a href="videos.html#naturaleza">Tenorio</a> (Parque Nacional Volcán Tenorio, Guanacaste): Bosque nuboso y el agua celeste del río que nace en sus faldas.</li>
+      <li><a href="videos.html#naturaleza">Arenal</a> (La Fortuna, Alajuela): Su cono casi perfecto domina la llanura y el lago.</li>
+      <li><a href="videos.html#naturaleza">Poás</a> (Parque Nacional Volcán Poás, Alajuela): Un cráter enorme con una laguna ácida que cambia de color.</li>
+      <li><a href="videos.html#naturaleza">Barva</a> (Parque Nacional Braulio Carrillo, Heredia): Lagunas escondidas entre bosque nuboso.</li>
+      <li><a href="videos.html#naturaleza">Irazú</a> (Parque Nacional Volcán Irazú, Cartago): El más alto del país, con cráteres grises sobre las nubes.</li>
+      <li><a href="videos.html#naturaleza">Turrialba</a> (Parque Nacional Volcán Turrialba, Cartago): Despertó en la última década con columnas de ceniza.</li>
+    </ul>
+    <h2>Redes sociales</h2>
+    <ul>
+      <li><a href="https://www.instagram.com/allanmadrizzu/" rel="me">Instagram: @allanmadrizzu</a></li>
+      <li><a href="https://www.tiktok.com/@allanmadrizz" rel="me">TikTok: @allanmadrizz</a></li>
+      <li><a href="https://www.facebook.com/allanalberto.madrizzuniga.1" rel="me">Facebook: Allan Madriz</a></li>
+    </ul>
+<!-- /seo:summary -->
   </main>
-
-  <footer class="footer" data-footer></footer>
   <!-- Required attribution: hero terrain (CC BY 4.0 imagery, open elevation data) and the Vuelos hand models (MIT) -->
   <p class="credits">Paisajes 3D del inicio: imagen <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX IT Services GmbH (contiene datos Copernicus Sentinel modificados 2016), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · elevación <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen, AWS Open Data: SRTM, ETOPO1 y otros) · manos 3D: <a href="https://github.com/immersive-web/webxr-input-profiles" target="_blank" rel="noopener">WebXR Input Profiles</a> (MIT) · dron del escritorio: Quadcopter Camera Drone (mint.gg, CC0)</p>
 
@@ -181,11 +81,6 @@
     <div class="modal__body"><p class="eyebrow" data-lb-meta></p></div>
   </dialog>
 
-  <script src="js/data.js"></script>
-  <script src="js/common.js"></script>
-  <script src="js/film.js"></script>
-  <script src="js/home.js"></script>
-  <!-- The cabin always covers this page, so the old 3D scenes (js/drone3d.js, js/rc3d.js) are not
-       loaded: they kept rendering out of sight and slowed the cabin down, especially on phones. -->
+  <script src="js/entry.js"></script>
 </body>
 </html>

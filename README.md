@@ -61,6 +61,24 @@ El contacto es solo por redes (`redes` en `js/data.js`); los botones "Sugerir" d
 - **Proyección:** lista `proyeccion` en `js/data.js`; clips en `assets/videos/`.
 - Fotos y videos se muestran en blanco y negro automáticamente.
 
+## Google y redes (SEO)
+Después de cambiar `js/data.js` corré:
+
+```
+node tools/seo.mjs
+```
+
+Ese script toma los datos de `js/data.js` y escribe:
+- en `index.html` y `videos.html`: la dirección principal (canonical), la tarjeta para compartir (imagen `assets/img/og.jpg`) y los datos de "Allan Madriz" con sus redes;
+- el resumen en texto de la portada y las listas de iglesias, lugares y redes de `videos.html`, para que Google los lea aunque no ejecute JavaScript;
+- `sitemap.xml` y `robots.txt`.
+
+Si el sitio pasa a un dominio propio, cambiá `SITE_URL` al inicio de `tools/seo.mjs` y volvé a correrlo.
+`404.html` es la página de "no encontrada" y `cabana.html` no se indexa sola (solo dentro de la portada).
+
+Para que Google lo encuentre antes: en [Google Search Console](https://search.google.com/search-console) agregá
+el sitio y enviá `sitemap.xml`.
+
 ## Preparar un clip nuevo (ffmpeg)
 Recorte de 8 s, sin audio, blanco y negro, ~1–2 MB, más su portada:
 

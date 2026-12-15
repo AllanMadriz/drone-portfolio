@@ -27,10 +27,10 @@ function makeHero() {
   for (const x of [-0.53, 0.53]) mesh(G.sphere, skin, x, -0.02, -0.02, head).scale.set(0.07, 0.13, 0.1);
   // short hair: a cap that follows the head, a soft fringe at the front
   mesh(RB(1.07, 0.3, 0.95, 0.15), hair, 0, 0.36, -0.015, head);
-  mesh(RB(1.06, 0.5, 0.2, 0.1), hair, 0, 0.14, -0.385, head);
+  mesh(RB(1.06, 0.62, 0.2, 0.1), hair, 0, 0.08, -0.385, head);
   const fringe = mesh(RB(0.86, 0.12, 0.2, 0.06), hair, 0.03, 0.45, 0.34, head); fringe.rotation.x = -0.25;
-  // full beard, moustache and a big smile
-  mesh(RB(1.08, 0.5, 0.94, 0.22), beard, 0, -0.27, 0.02, head);
+  // full beard, moustache and a big smile; the beard stops behind the jaw so the nape stays bare
+  mesh(RB(1.08, 0.5, 0.62, 0.22), beard, 0, -0.27, 0.19, head);
   mesh(RB(0.5, 0.11, 0.1, 0.05), beard, 0, -0.1, 0.46, head);
   mesh(RB(0.32, 0.09, 0.06, 0.04), M("#f4f0e6"), 0, -0.21, 0.495, head, false);
   mesh(G.sphere, skin, 0, 0.0, 0.48, head, false).scale.set(0.07, 0.06, 0.05);
